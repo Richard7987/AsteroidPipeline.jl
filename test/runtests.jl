@@ -576,6 +576,12 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test length(under_tracklets) == 1
         @test length(under_tracklets[1]) == 3
         @test under_tracklets[1][2].x == 14.0 && under_tracklets[1][2].y == 7.6  # unrefit seed point kept
+
+        pt(f, x) = (frame=f, x=Float64(x), y=0.0)
+        long = [pt(1, 1), pt(2, 2), pt(3, 3), pt(4, 4)]
+        two_shared = [pt(1, 1), pt(2, 2), pt(3, 9)]
+        one_shared = [pt(1, 1), pt(2, 7), pt(3, 8)]
+        @test AsteroidPipeline._drop_overlapping([two_shared, one_shared, long]) == [one_shared, long]
     end
 
     @testset "link_candidates seeds from any frame pair; _merge_clusters" begin
