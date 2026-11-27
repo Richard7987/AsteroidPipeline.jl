@@ -119,6 +119,37 @@ copied, their answers whole (none at a round number). The expectations are
 not changed; expected of the change, against the third run: fewer
 unidentified tracklets on f0382_c06, and on the four sets together with
 stacking at least 98% as many injected asteroids found.
+
+Changed after the fourth run, with all its results seen: on DECam
+2023-03-18_z, 61 of the 100 synthetic asteroids have a signal-to-noise of
+10 or more on every frame, and 2 are found, with the star and faint tests
+as without them (examples/injection_loss.jl). Taken a step at a time
+(examples/injection_stages.jl), 33 of them are detected on 3 frames or
+more after the sharpness cut and 15 after the merging of a trail's pieces:
+the differences hold 3,400-22,000 detections per frame, and groups within
+15 px chain into clusters of star residuals. The merging radius is now cut,
+frame by frame, to where a lone detection expects 0.05 chance neighbours,
+what _merge_clusters' docstring assumed of a typical frame; it stays 15 px
+below that. Declared before measuring which sets it changes: a set none of
+whose frames, as examples/merge_density.jl measures them, expects more
+than 0.05 within 15 px searches as before, and keeps its fourth-run
+results; the others are run again into telescope_test5/, the rest copied.
+The 13 Pan-STARRS1 sets of star_test.jl are measured the same way; any of
+them with a frame above 0.05 is run again by star_test.jl, expected to keep
+at least 99% of its injected asteroids and no more other tracklets.
+The expectations are not changed; expected of the change, against the
+fourth run, on the sets run again: with stacking more injected asteroids
+found on 2023-03-18_z, and on each of the others at least 98% as many; no
+more unidentified tracklets on any of them.
+Fifth run, in telescope_test5/: not met. With stacking 2023-03-18_z found 7
+of 100 injected asteroids against 2, but left 2,745 unidentified tracklets
+against 128; TOI-3884_fa16_2024-12-12_rp 28 against 29 (97%); f0382_c06 2
+unidentified against 1. The three crowded ZTF fields found 120 against 102,
+the Pan-STARRS1 sets as many. The merging radius went back to 15 px on every
+frame, and the results reported are the fourth run's. Measuring it also
+showed link_candidates spending hours dropping tracklets that share two
+points with a longer one; that now looks only at those sharing a point, the
+same tracklets kept (checked on 3,000 random sets).
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline

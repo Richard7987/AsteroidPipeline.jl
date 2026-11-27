@@ -155,6 +155,24 @@ its change:
 | | with stacking, at least 98% as many synthetic asteroids found on each | 244 of 245, 220 of 222, 116 of 116: met |
 | fourth, against the third | fewer unidentified tracklets on ZTF f0382_c06 | 24 → 1: met |
 | | on its four sets, at least 98% as many found with stacking | 7 more: met |
+| fifth, against the fourth | with stacking, more found on DECam's z set | 2 → 7: met |
+| | on the other sets run again, at least 98% as many | Las Cumbres TOI-3884, 12 December, 28 of 29: not met |
+| | no more unidentified tracklets on any of them | z set 128 → 2,745, ZTF f0382_c06 1 → 2: not met |
+
+**A merging radius cut to the crowding, tried and taken back.** The z set's
+difference images hold 3,400–22,000 detections per frame, and the pieces
+of a trail are merged within 15 px: there the groups chain into clusters of
+star residuals and swallow a moving object. Of its 100 synthetic
+asteroids, 61 have a signal-to-noise of 10 or more on every frame, 33 are
+still detected on 3 frames or more after the sharpness cut and 15 after
+the merging (`examples/injection_stages.jl`). For the fifth run the radius
+was cut, frame by frame, to where a lone detection expects 0.05 chance
+neighbours; the sets with a frame above that at 15 px
+(`examples/merge_density.jl`: the z set, five ZTF sets, three of Las Cumbres,
+two of Pan-STARRS1) were run again. The three crowded ZTF fields found 120
+synthetic asteroids against 102 and Pan-STARRS1 as many, but the expectations
+above were not met, and the radius is 15 px again. The results reported are
+the fourth run's.
 
 **The two tests on Pan-STARRS1.** Before the third run they were measured on
 the 11 reliable Pan-STARRS1 sets of [the dipole test](real-bogus.md), 100
@@ -299,8 +317,10 @@ b ≈ −3.7°): five 30 s exposures in morning twilight, the sky rising from
 717 to 5,946 counts, and the seeing twice as large on one frame as on the
 others. It still leaves 128 unidentified tracklets and finds 2 of its 100
 synthetic asteroids, even those 2 mag brighter than L. Its L, 20.05, is
-measured in empty apertures, which a field this crowded has few of. Why
-the search fails there has not been measured.
+measured in empty apertures, which a field this crowded has few of. Most
+of its synthetic asteroids are lost where the pieces of a trail are merged,
+among clusters of star residuals; a smaller merging radius found 7 but left
+2,745 unidentified tracklets (section 3).
 
 **ZTF.** Even bright synthetic asteroids are found only 59–64% of the time.
 Its sets span 13–22 min, so objects slower than 38–69″/h move less than four

@@ -20,6 +20,10 @@ from the version picker at the top right.
 
 **Changed**
 
+- [`link_candidates`](@ref) drops the tracklets that share two points with a
+  longer one by looking only at those that share a point, with the same
+  tracklets kept. On 60,000 tracklets this takes 0.19 s, where the earlier
+  check took 11.6 s on 6,000; on a crowded field it had taken hours.
 - Candidate photometry takes out what lies still under a candidate (a star,
   a galaxy), measured where it was in the frames its tracklet has moved
   clear of. The aperture's noise is measured in empty places of the frame.

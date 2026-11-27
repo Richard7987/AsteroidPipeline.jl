@@ -91,9 +91,26 @@ function link_candidates(detections_per_frame, timestamps;
         end
     end
 
+    return _drop_overlapping(tracklets)
+end
+
+# The tracklets less those sharing two points with a longer one kept; the kept
+# ones are indexed by point, so each check only looks at those sharing one.
+function _drop_overlapping(tracklets::Vector{Vector{T}}) where {T}
     kept = Int[]
+    holders = Dict{T,Vector{Int}}()
+    shared = Dict{Int,Int}()
     for i in sortperm(length.(tracklets); rev=true)
-        all(k -> length(intersect(tracklets[i], tracklets[k])) < 2, kept) && push!(kept, i)
+        empty!(shared)
+        clash = false
+        for p in unique(tracklets[i]), k in get(holders, p, Int[])
+            (shared[k] = get(shared, k, 0) + 1) >= 2 && (clash = true; break)
+        end
+        clash && continue
+        push!(kept, i)
+        for p in unique(tracklets[i])
+            push!(get!(holders, p, Int[]), i)
+        end
     end
     return tracklets[sort(kept)]
 end

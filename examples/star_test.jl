@@ -31,6 +31,16 @@ Expected, all sets together, both tests against neither:
 3. other tracklets: no more.
 
 Each set's counts are cached in data/real/star_test.
+
+Run again after the merging radius came to depend on crowding (declared in
+telescope_test.jl): the sets with a frame whose lone detection expects more
+than 0.05 chance neighbours within 15 px, XY25_p10 and XY73_p01 (0.050), are
+measured again into data/real/star_test2, the others' counts copied.
+Expected, both tests against neither as before, and against the first run:
+at least 99% as many injected asteroids and no more other tracklets.
+Met: 583 of 583 injected, 3 other tracklets with both tests as before. The
+merging radius went back to 15 px (telescope_test.jl), so the counts
+reported are the first run's.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
