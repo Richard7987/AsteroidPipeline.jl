@@ -1988,6 +1988,12 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
                 " - | 2020 AB | $hms | $dms | MB>Inner | 18.0 | 0.1 | 0.0 \n"
             end
             A._ANSWER_RESPONSES[] = at_centre
+            # a real SkyBoT outage earlier in the run would send the cone to JPL,
+            # and a JPL field fetched then would answer in place of the files kept
+            down = A._SKYBOT_DOWN_UNTIL[]
+            A._SKYBOT_DOWN_UNTIL[] = 0.0
+            fields = copy(A._JPL_FIELDS)
+            empty!(A._JPL_FIELDS)
             online = try
                 analyze_set(dir; workdir=mktempdir(), observatory="F51", reference_stars=stars)
             finally
@@ -2003,9 +2009,12 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
             @test again.expected == online.expected
             # never analyzed online: no known objects, said so, and no error
             rm(answers_dir(); recursive=true)
+            empty!(A._JPL_FIELDS)
             blind = analyze_set(dir; workdir=mktempdir(), observatory="F51", reference_stars=stars, offline=true)
             @test isempty(blind.known) && isequal(blind.candidates, online.candidates)
             @test any(w -> occursin("OfflineAnswerMissing", w), blind.warnings)
+            A._SKYBOT_DOWN_UNTIL[] = down
+            append!(A._JPL_FIELDS, fields)
         end
 
         # a frame all of one value, as a failed readout writes it: left out, not fatal
