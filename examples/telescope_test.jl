@@ -150,6 +150,18 @@ frame, and the results reported are the fourth run's. Measuring it also
 showed link_candidates spending hours dropping tracklets that share two
 points with a longer one; that now looks only at those sharing a point, the
 same tracklets kept (checked on 3,000 random sets).
+Run again, the sixth time, after the FWHM came to be measured with Gaussian-weighted second
+moments matched to each star (2026-11-28). The 7x7 px box it was measured
+in held it to about 4.5 px at most: 3.6 px for a star 4 px wide, 4.5 for
+one 10 px wide. It sets the photometry's aperture and the frames' limit, a
+position's Cramér–Rao bound and the width of the synthetic asteroids.
+ZTF's frames gave 2.6-2.8 px where the moments give 2.1-2.3 (its headers
+1.9-2.1"); Las Cumbres' and DECam's 3.3-4.1 px where they give 3.4-6.0.
+Every set is run again, same seeds and settings; nothing else changed.
+The expectations are not changed. Expected of the change, against the
+fourth run: on each instrument, catalogued asteroids against JPL no
+further from 1 than before (deviation), and no more unidentified
+tracklets. Cache data/real/telescope_test6.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
@@ -160,7 +172,7 @@ const CODE = ARGS[2]   # "site": each set's, the MPC code nearest its headers' s
 const SEED = parse(Int, ARGS[3])
 const ONLY = ARGS[4:end]   # sets to measure, if named; the others from their cache, or left out
 const DATA = joinpath(@__DIR__, "..", "data", "real", "telescopes", INSTRUMENT)
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test4", INSTRUMENT)
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test6", INSTRUMENT)
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "b1-" * INSTRUMENT)
 const REL_EDGES = -2.0:0.25:0.5
 

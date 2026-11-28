@@ -41,6 +41,16 @@ at least 99% as many injected asteroids and no more other tracklets.
 Met: 583 of 583 injected, 3 other tracklets with both tests as before. The
 merging radius went back to 15 px (telescope_test.jl), so the counts
 reported are the first run's.
+
+Run again after the FWHM came to be measured with Gaussian-weighted second
+moments matched to each star (2026-11-28). The 7x7 px box it was measured
+in held it to about 4.5 px at most: 3.6 px for a star 4 px wide, 4.5 for
+one 10 px wide. It sets the photometry's aperture and the frames' limit, a
+position's Cramér–Rao bound and the width of the synthetic asteroids.
+Same sets, seeds and settings; its radius around a Gaia star is that FWHM.
+Expected as the first run's: with both tests, at least 99% as many
+synthetic asteroids, at most 1 fewer catalogued asteroid identified and
+no more other tracklets. Cache data/real/star_test3.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
@@ -50,7 +60,7 @@ const LEFT_OUT = ("XY14_p10", "XY73_p00")
 const TESTS = (neither=(star_test=false, faint_test=false), star=(star_test=true, faint_test=false),
                both=(star_test=true, faint_test=true))
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "star_test")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "star_test3")
 
 orbits = read_mpcorb(download_mpcorb())
 mkpath(CACHE)

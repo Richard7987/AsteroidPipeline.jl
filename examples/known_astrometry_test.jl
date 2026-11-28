@@ -29,6 +29,16 @@ reported apart. If the pipeline has no offset the mean errors are
 consistent with 0 (within 2 standard errors over the sets' means).
 
 Each set's identified points are cached in data/real/known_astrometry.
+
+Run again after the FWHM came to be measured with Gaussian-weighted second
+moments matched to each star (2026-11-28). The 7x7 px box it was measured
+in held it to about 4.5 px at most: 3.6 px for a star 4 px wide, 4.5 for
+one 10 px wide. It sets the photometry's aperture and the frames' limit, a
+position's Cramér–Rao bound and the width of the synthetic asteroids.
+On these frames it gave 3.8-4.1 px where the stars are 4.7-6.0 px wide.
+Same sets and settings. Expected: the mean errors still consistent with 0,
+and the errors over the uncertainty given with a deviation no larger than
+the first run's (1.19). Cache data/real/known_astrometry2.
 =#
 using AsteroidPipeline, Printf, Serialization, Statistics
 const P = AsteroidPipeline
@@ -36,7 +46,7 @@ const P = AsteroidPipeline
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "known_astrometry")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "known_astrometry2")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a1-known")
 
 function measure(name, orbits)

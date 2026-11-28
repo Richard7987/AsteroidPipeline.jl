@@ -55,6 +55,15 @@ values taken from the 11 sets measured again with the same injector
 their caches). Cache data/real/holdout_test2. Not a clean test of sets kept
 aside: their first run was seen, and the injector was fixed on what it
 showed.
+Third run, after the FWHM came to be measured with Gaussian-weighted second
+moments matched to each star (2026-11-28). The 7x7 px box it was measured
+in held it to about 4.5 px at most: 3.6 px for a star 4 px wide, 4.5 for
+one 10 px wide. It sets the photometry's aperture and the frames' limit, a
+position's Cramér–Rao bound and the width of the synthetic asteroids.
+The same measurements, seeds and criteria, with the expected values taken
+from the third runs of dipole_test.jl and faint_completeness.jl. Cache
+data/real/holdout_test3. Seen twice before, it is less a test of sets kept
+aside than a third measurement.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 include("validation_stats.jl")
@@ -63,7 +72,7 @@ const SETS = ["XY02_p00", "XY04_p01", "XY04_p10", "XY04_p11", "XY05_p00", "XY05_
               "XY55_p00", "XY55_p01", "XY55_p10", "XY55_p11", "XY75_p01", "XY75_p10"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "holdout")
 const RUN = parse(Int, get(ARGS, 1, "2"))
-const CACHE = joinpath(@__DIR__, "..", "data", "real", RUN == 1 ? "holdout_test" : "holdout_test2")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", ("holdout_test", "holdout_test2", "holdout_test3")[RUN])
 const TRAINING = joinpath(@__DIR__, "..", "data", "real")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a4-holdout")
 
@@ -142,8 +151,8 @@ cached(dir) = [deserialize(joinpath(TRAINING, dir, f)) for f in sort(readdir(joi
 if RUN == 1
     base = (found_off=516, found_on=511, other_off=89, other_on=19, v50_frame=21.67, v50_stacked=21.79)
 else
-    dip = cached("dipole_test2")
-    faint = filter(r -> !haskey(r, :failed) && r.reliable, cached("faint_completeness2"))
+    dip = cached(RUN == 2 ? "dipole_test2" : "dipole_test3")
+    faint = filter(r -> !haskey(r, :failed) && r.reliable, cached(RUN == 2 ? "faint_completeness2" : "faint_completeness3"))
     pooled(field) = v50(reduce(vcat, [r.mag for r in faint]), reduce(vcat, [getfield(r, field) for r in faint]))
     base = (found_off=sum(c[Inf][1] for c in dip), found_on=sum(c[6.0][1] for c in dip),
             other_off=sum(c[Inf][3] for c in dip), other_on=sum(c[6.0][3] for c in dip),
