@@ -139,28 +139,47 @@ function _add_trail!(image, p_start, p_end, counts::Real, fwhm::Real, gain::Real
     return image
 end
 
-# Median FWHM (pixels) of bright, unsaturated, isolated stars in `image`,
-# from second moments inside a 7x7 box around each detection.
+# Median FWHM (pixels) of bright, unsaturated, isolated stars in `image`, from
+# Gaussian-weighted second moments whose weight is matched to each star (its σ
+# the star's at convergence), so a wide PSF is not cut by a fixed box.
 function _measure_fwhm(image::AbstractMatrix, mask)
     dets = detect_sources(image; threshold=20.0, mask, min_sharpness=0.3)
     n1, n2 = size(image)
     bg = median(image[.!mask])
+    xs, ys = collect(dets.xcen), collect(dets.ycen)
     σs = Float64[]
-    for d in dets
+    for (i, d) in enumerate(dets)
         x, y = round(Int, d.xcen), round(Int, d.ycen)
         (8 < x <= n2 - 8 && 8 < y <= n1 - 8) || continue
         any(@view mask[y-4:y+4, x-4:x+4]) && continue           # touches a gap or a saturated core
-        count(e -> hypot(e.xcen - d.xcen, e.ycen - d.ycen) < 12, dets) == 1 || continue
-        w = max.(image[y-3:y+3, x-3:x+3] .- bg, 0.0)
-        total = sum(w)
-        total > 0 || continue
-        dx = (-3:3)'; dy = -3:3
-        mx = sum(w .* dx) / total; my = sum(w .* dy) / total
-        varx = sum(w .* (dx .- mx) .^ 2) / total; vary = sum(w .* (dy .- my) .^ 2) / total
-        push!(σs, sqrt((varx + vary) / 2))
+        σ = _adaptive_sigma(image, bg, x, y)
+        isfinite(σ) || continue
+        any(j -> j != i && hypot(xs[j] - d.xcen, ys[j] - d.ycen) < max(12, 7σ), eachindex(xs)) && continue
+        push!(σs, σ)
     end
     isempty(σs) && error("no star bright and isolated enough to measure the PSF")
     return 2 * sqrt(2 * log(2)) * median(σs)
+end
+
+# For a Gaussian of σ, the mean r² under a Gaussian weight of σw is
+# 2σ²σw²/(σ² + σw²), which equals σw² when σw = σ; NaN if it runs off the image.
+function _adaptive_sigma(image, bg, x, y; iterations=30)
+    n1, n2 = size(image)
+    σ = 1.5
+    for _ in 1:iterations
+        h = ceil(Int, 4σ)
+        (h < x <= n2 - h && h < y <= n1 - h) || return NaN
+        total = r2 = 0.0
+        for dy in -h:h, dx in -h:h
+            v = (image[y+dy, x+dx] - bg) * exp(-(dx^2 + dy^2) / (2σ^2))
+            total += v; r2 += v * (dx^2 + dy^2)
+        end
+        (total > 0 && r2 > 0) || return NaN
+        new = sqrt(r2 / total)
+        abs(new - σ) < 1e-3 && return new
+        σ = new
+    end
+    return σ
 end
 
 """

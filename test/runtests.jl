@@ -2033,6 +2033,18 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test isnan(AsteroidPipeline._limiting_magnitude(fill(100.0, 9, 9), falses(9, 9), 27.0, 5.0))
         @test isnan(AsteroidPipeline._limiting_magnitude(fill(100.0, 9, 9), trues(9, 9), 27.0, 5.0))
         @test AsteroidPipeline._source_radius(fill(100.0, 40, 40), falses(40, 40), 5.0) == 5.0
+        # the FWHM of stars wider than any fixed box, as of narrow ones
+        rng = Xoshiro(3)
+        for fwhm in (2.0, 4.0, 8.0)
+            σ = fwhm / (2 * sqrt(2 * log(2))); img = 100 .+ randn(rng, 600, 600)
+            for _ in 1:60
+                x0, y0 = rand(rng, 40:560), rand(rng, 40:560)
+                for y in y0-30:y0+30, x in x0-30:x0+30
+                    img[y, x] += 2e4 / (2pi * σ^2) * exp(-((x - x0)^2 + (y - y0)^2) / (2σ^2))
+                end
+            end
+            @test AsteroidPipeline._measure_fwhm(img, falses(size(img))) ≈ fwhm rtol = 0.04
+        end
 
         # three frames: what is fainter than the limit or unmeasured goes, and is said to
         three = AsteroidPipeline.Table(id=[1, 1, 2, 2, 3], mag=[20.0, 20.0, 23.0, 23.0, NaN])
