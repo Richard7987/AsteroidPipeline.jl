@@ -37,6 +37,17 @@ On these frames it gave 3.8-4.1 px where the stars are 4.7-6.0 px wide.
 Same sets, seeds and settings. Expected: the criteria above met again;
 fewer synthetic asteroids found with the test and without it. Cache
 data/real/dipole_test3.
+
+Run again after inject_movers came to draw each synthetic asteroid as bright
+inside the zero point's 5 px aperture as a star of its magnitude
+(2026-11-28). It had put the zero point's counts into the whole Gaussian, of
+which a 5 px aperture holds 99% at a FWHM of 4 px and 87% at 5.8: since the
+FWHM fix, bright synthetic asteroids came out 0.02-0.26 mag fainter than
+drawn, the most on the widest frames (uncertainty_test5). The paragraph
+above is wrong in one point: the photometry's aperture is 5 px, not the
+FWHM. Same sets, seeds and settings. Expected: the criteria above met again;
+more synthetic asteroids found than in the third run (423, 423, 420) and no
+more than in the second (589, 587, 583). Cache data/real/dipole_test4.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
@@ -45,7 +56,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const LEFT_OUT = ("XY14_p10", "XY73_p00")
 const LIMITS = (Inf, 8.0, 6.0)
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test3")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test4")
 
 orbits = read_mpcorb(download_mpcorb())
 mkpath(CACHE)

@@ -70,13 +70,25 @@ Same sets, seeds and settings as uncertainty_test4. Expected: the
 magnitudes' and the positions' deviations and robust deviations between
 0.8 and 1.25, fewer than 1% of points beyond 5. Cache
 data/real/uncertainty_test5.
+
+Run again after inject_movers came to draw each synthetic asteroid as bright
+inside the zero point's 5 px aperture as a star of its magnitude
+(2026-11-28). It had put the zero point's counts into the whole Gaussian, of
+which a 5 px aperture holds 99% at a FWHM of 4 px and 87% at 5.8: since the
+FWHM fix, bright synthetic asteroids came out 0.02-0.26 mag fainter than
+drawn, the most on the widest frames (uncertainty_test5). The paragraph
+above is wrong in one point: the photometry's aperture is 5 px, not the
+FWHM. Same sets, seeds and settings. Expected: the magnitudes' deviation and
+robust deviation between 0.8 and 1.25, fewer than 1% of points beyond 5, and
+the positions' deviation within 0.1 of uncertainty_test5's (1.19). Cache
+data/real/uncertainty_test6.
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test5")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test6")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a1-uncertainty")
 
 orbits = read_mpcorb(download_mpcorb())

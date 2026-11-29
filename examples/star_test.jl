@@ -51,6 +51,17 @@ Same sets, seeds and settings; its radius around a Gaia star is that FWHM.
 Expected as the first run's: with both tests, at least 99% as many
 synthetic asteroids, at most 1 fewer catalogued asteroid identified and
 no more other tracklets. Cache data/real/star_test3.
+
+Run again after inject_movers came to draw each synthetic asteroid as bright
+inside the zero point's 5 px aperture as a star of its magnitude
+(2026-11-28). It had put the zero point's counts into the whole Gaussian, of
+which a 5 px aperture holds 99% at a FWHM of 4 px and 87% at 5.8: since the
+FWHM fix, bright synthetic asteroids came out 0.02-0.26 mag fainter than
+drawn, the most on the widest frames (uncertainty_test5). The paragraph
+above is wrong in one point: the photometry's aperture is 5 px, not the
+FWHM. Same sets, seeds and settings. Expected as the first run's: with both
+tests, at least 99% as many synthetic asteroids, at most 1 fewer catalogued
+asteroid identified and no more other tracklets. Cache data/real/star_test4.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
@@ -60,7 +71,7 @@ const LEFT_OUT = ("XY14_p10", "XY73_p00")
 const TESTS = (neither=(star_test=false, faint_test=false), star=(star_test=true, faint_test=false),
                both=(star_test=true, faint_test=true))
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "star_test3")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "star_test4")
 
 orbits = read_mpcorb(download_mpcorb())
 mkpath(CACHE)

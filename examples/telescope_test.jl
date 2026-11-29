@@ -162,6 +162,19 @@ The expectations are not changed. Expected of the change, against the
 fourth run: on each instrument, catalogued asteroids against JPL no
 further from 1 than before (deviation), and no more unidentified
 tracklets. Cache data/real/telescope_test6.
+
+Run again after inject_movers came to draw each synthetic asteroid as bright
+inside the zero point's 5 px aperture as a star of its magnitude
+(2026-11-28). It had put the zero point's counts into the whole Gaussian, of
+which a 5 px aperture holds 99% at a FWHM of 4 px and 87% at 5.8: since the
+FWHM fix, bright synthetic asteroids came out 0.02-0.26 mag fainter than
+drawn, the most on the widest frames (uncertainty_test5). The paragraph
+above is wrong in one point: the photometry's aperture is 5 px, not the
+FWHM. Same sets, seeds and settings. The seventh run, every set; the
+expectations are not changed. Expected of the change, against the sixth run:
+on each instrument, the synthetic asteroids' magnitude deviation no further
+from 1, and little change on ZTF, whose FWHM of about 2.2 px puts nearly all
+of a Gaussian in 5 px. Cache data/real/telescope_test7.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
@@ -172,7 +185,7 @@ const CODE = ARGS[2]   # "site": each set's, the MPC code nearest its headers' s
 const SEED = parse(Int, ARGS[3])
 const ONLY = ARGS[4:end]   # sets to measure, if named; the others from their cache, or left out
 const DATA = joinpath(@__DIR__, "..", "data", "real", "telescopes", INSTRUMENT)
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test6", INSTRUMENT)
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test7", INSTRUMENT)
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "b1-" * INSTRUMENT)
 const REL_EDGES = -2.0:0.25:0.5
 
