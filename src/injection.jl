@@ -1,7 +1,8 @@
 """
     inject_movers(fits_paths, out_dir; n=50, mag_range=(19.0, 22.5), speed_range=(5.0, 100.0),
                   rng=default_rng(), timestamp_key=nothing, exptime_key="EXPTIME",
-                  reference_stars=nothing, margin=50, extension=nothing) -> (paths, truth)
+                  reference_stars=nothing, margin=50, extension=nothing,
+                  aperture_radius=5.0) -> (paths, truth)
 
 Write copies of a same-field sequence `fits_paths` into `out_dir` with `n`
 synthetic asteroids added — known truth to measure the pipeline against,
@@ -17,8 +18,10 @@ WCS refined with the others ([`refine_wcs_set`](@ref), as [`analyze_set`](@ref)
 refines them) and its own zero point fitted ([`photometric_zeropoint`](@ref)) against Gaia DR3 (`reference_stars`, or
 fetched once — a live request) — so the object lands at its true sky
 position and with its true brightness *in that frame*, transparency
-changes included. It is drawn as a Gaussian of the frame's own measured
-FWHM, smeared along its motion during the exposure (`exptime_key`; fast
+changes included: as bright inside the zero point's aperture
+(`aperture_radius`, pixels) as a star of its magnitude. It is drawn as a
+Gaussian of the frame's own measured FWHM, smeared along its motion during
+the exposure (`exptime_key`; fast
 objects really do trail, and whether the detector finds trails is part of
 what this measures), with Poisson noise from its own counts (header `GAIN`,
 default 1). Detector gaps are not avoided: an object crossing one is lost
@@ -38,7 +41,8 @@ amplifiers, is read as [`analyze_set`](@ref) reads it ([`plain_frame`](@ref), wi
 function inject_movers(fits_paths::AbstractVector{<:AbstractString}, out_dir::AbstractString;
                        n::Integer=50, mag_range=(19.0, 22.5), speed_range=(5.0, 100.0),
                        rng::AbstractRNG=default_rng(), timestamp_key::Union{Nothing,AbstractString}=nothing,
-                       exptime_key::AbstractString="EXPTIME", reference_stars=nothing, margin::Integer=50, extension=nothing)
+                       exptime_key::AbstractString="EXPTIME", reference_stars=nothing, margin::Integer=50, extension=nothing,
+                       aperture_radius::Real=5.0)
     # the image in any extension, tile-compressed or assembled, as analyze_set reads it
     plain = [extension === nothing && FITS(f -> _is_image(f[1]), p, "r") ? p : plain_frame(p; outdir=mktempdir(), extension)
              for p in fits_paths]
@@ -61,7 +65,7 @@ function inject_movers(fits_paths::AbstractVector{<:AbstractString}, out_dir::Ab
     calib = map(enumerate(frames)) do (k, fr)
         mask = masks[k]
         wcs = refined[k].refined ? refined[k].wcs : headers[k]
-        zp = photometric_zeropoint(fr.image, wcs, reference_stars; mask)
+        zp = photometric_zeropoint(fr.image, wcs, reference_stars; mask, aperture_radius)
         isnan(zp.zeropoint) && return (wcs=wcs, zeropoint=NaN, fwhm=NaN)
         (wcs=wcs, zeropoint=zp.zeropoint, fwhm=_measure_fwhm(fr.image, mask))
     end
@@ -92,7 +96,7 @@ function inject_movers(fits_paths::AbstractVector{<:AbstractString}, out_dir::Ab
             px = world_to_pix(c.wcs, collect(sky_mid))
             p_start = world_to_pix(c.wcs, collect(at(epochs[k] - half)))
             p_end = world_to_pix(c.wcs, collect(at(epochs[k] + half)))
-            counts = 10^(-0.4 * (m - c.zeropoint))
+            counts = 10^(-0.4 * (m - c.zeropoint)) / _aperture_fraction(c.fwhm, aperture_radius)
             _add_trail!(images[k], p_start, p_end, counts, c.fwhm, fr.gain, rng)
             push!(object, obj); push!(frame, k); push!(ra, sky_mid[1]); push!(dec, sky_mid[2])
             push!(epoch, epochs[k]); push!(mag, m); push!(speed, v); push!(xs, px[1]); push!(ys, px[2])
@@ -108,6 +112,14 @@ function inject_movers(fits_paths::AbstractVector{<:AbstractString}, out_dir::Ab
         out
     end
     return paths, Table(; object, frame, ra, dec, epoch, mag, speed, x=xs, y=ys)
+end
+
+# What aperture_flux measures, in a circle of `radius` pixels, of a unit
+# Gaussian of `fwhm` drawn as _add_trail! draws it.
+function _aperture_fraction(fwhm, radius)
+    h = ceil(Int, max(radius, 15.0)) + 2
+    model = _add_trail!(zeros(2h + 1, 2h + 1), (h + 1.0, h + 1.0), (h + 1.0, h + 1.0), 1.0, fwhm, Inf, Xoshiro(0))
+    return aperture_flux(model, h + 1.0, h + 1.0; aperture_radius=radius)
 end
 
 # Add `counts` spread as a Gaussian (FWHM `fwhm` px) smeared uniformly

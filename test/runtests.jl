@@ -2045,6 +2045,13 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
             end
             @test AsteroidPipeline._measure_fwhm(img, falses(size(img))) ≈ fwhm rtol = 0.04
         end
+        # a synthetic asteroid as bright inside the zero point's aperture as a star, however wide
+        for fwhm in (3.0, 6.0, 9.0)
+            img = zeros(80, 80)
+            counts = 1e4 / AsteroidPipeline._aperture_fraction(fwhm, 5.0)
+            AsteroidPipeline._add_trail!(img, (40.0, 40.0), (40.0, 40.0), counts, fwhm, 1e12, Xoshiro(1))
+            @test aperture_flux(img, 40.0, 40.0; aperture_radius=5.0) ≈ 1e4 rtol = 0.01
+        end
 
         # three frames: what is fainter than the limit or unmeasured goes, and is said to
         three = AsteroidPipeline.Table(id=[1, 1, 2, 2, 3], mag=[20.0, 20.0, 23.0, 23.0, NaN])
