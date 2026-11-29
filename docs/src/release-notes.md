@@ -9,14 +9,15 @@ from the version picker at the top right.
 
 - [Validation: other telescopes](validation/telescopes.md): 15 public sets of
   ZTF, Las Cumbres Observatory and DECam searched with the defaults, 100
-  synthetic asteroids added to each. Half are found frame by frame 0.82–1.18
+  synthetic asteroids added to each. Half are found frame by frame 0.62–0.94
   mag brighter than the frames' limit, as on Pan-STARRS1. Catalogued
   asteroids are found as often as synthetic ones. The position uncertainties
-  are right on synthetic asteroids, and against JPL on DECam and Las Cumbres
-  but not on ZTF. With the two new tests and whole Gaia answers (below),
-  ZTF leaves 0.3 unidentified tracklets per set and Las Cumbres 1.0, within
-  the 2 expected; one DECam set in the galactic bulge leaves 128 and finds 2
-  of its 100 synthetic asteroids.
+  are right on synthetic asteroids on DECam and 1.5 times too small on ZTF
+  and Las Cumbres; against JPL, right on DECam and Las Cumbres but not on
+  ZTF. With the two new tests and whole Gaia answers (below), ZTF leaves 0.2
+  unidentified tracklets per set and Las Cumbres 0.8, within the 2 expected;
+  one DECam set in the galactic bulge leaves 110 and finds 1 of its 100
+  synthetic asteroids, too crowded for a median template.
 
 **Changed**
 
@@ -67,7 +68,9 @@ from the version picker at the top right.
   frames with a wider PSF; it sets the frame's limit, a position's
   uncertainty, the radius of the star test and the synthetic asteroids'
   width. Stars of 2, 4 and 8 px are now measured within 4%. The validations
-  are being run again.
+  were run again: on Pan-STARRS1, half the synthetic asteroids, now as wide
+  as the stars, are found to V 21.34 frame by frame and 21.56 with stacking,
+  where they were 21.72 and 21.84 ([How faint](validation/faint.md)).
 - [`inject_movers`](@ref) draws a synthetic asteroid as bright inside the
   zero point's aperture (`aperture_radius`, 5 px) as a star of its
   magnitude. It put the zero point's counts into the whole Gaussian, so that
