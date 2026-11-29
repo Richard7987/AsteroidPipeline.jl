@@ -10,6 +10,11 @@ object. The one above, 2026 SE8 (perihelion 1.46 au), scored 98. Of the 4
 unidentified tracklets, one scored 69 and three 1–2; looked at, the one at 69
 is not in any frame.
 
+Not run again since the FWHM came to be measured with moments matched to
+each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
+which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
+([How faint](faint.md)).
+
 ## 1. Method
 
 digest2 (Keys et al. 2019) finds the orbits that could produce a tracklet's

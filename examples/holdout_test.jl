@@ -59,9 +59,13 @@ Third run, after the FWHM came to be measured with Gaussian-weighted second
 moments matched to each star (2026-11-28). The 7x7 px box it was measured
 in held it to about 4.5 px at most: 3.6 px for a star 4 px wide, 4.5 for
 one 10 px wide. It sets the photometry's aperture and the frames' limit, a
-position's Cramér–Rao bound and the width of the synthetic asteroids.
-The same measurements, seeds and criteria, with the expected values taken
-from the third runs of dipole_test.jl and faint_completeness.jl. Cache
+position's Cramér–Rao bound and the width of the synthetic asteroids (the
+photometry's aperture is 5 px, not the FWHM), and after inject_movers came
+to draw each synthetic asteroid as bright inside that aperture as a star of
+its magnitude (2026-11-28). A first start of this run was stopped before
+any result, the second change made while it loaded. The same measurements,
+seeds and criteria, with the expected values taken from the fourth runs of
+dipole_test.jl and faint_completeness.jl. Cache
 data/real/holdout_test3. Seen twice before, it is less a test of sets kept
 aside than a third measurement.
 =#
@@ -151,8 +155,8 @@ cached(dir) = [deserialize(joinpath(TRAINING, dir, f)) for f in sort(readdir(joi
 if RUN == 1
     base = (found_off=516, found_on=511, other_off=89, other_on=19, v50_frame=21.67, v50_stacked=21.79)
 else
-    dip = cached(RUN == 2 ? "dipole_test2" : "dipole_test3")
-    faint = filter(r -> !haskey(r, :failed) && r.reliable, cached(RUN == 2 ? "faint_completeness2" : "faint_completeness3"))
+    dip = cached(RUN == 2 ? "dipole_test2" : "dipole_test4")
+    faint = filter(r -> !haskey(r, :failed) && r.reliable, cached(RUN == 2 ? "faint_completeness2" : "faint_completeness4"))
     pooled(field) = v50(reduce(vcat, [r.mag for r in faint]), reduce(vcat, [getfield(r, field) for r in faint]))
     base = (found_off=sum(c[Inf][1] for c in dip), found_on=sum(c[6.0][1] for c in dip),
             other_off=sum(c[Inf][3] for c in dip), other_on=sum(c[6.0][3] for c in dip),

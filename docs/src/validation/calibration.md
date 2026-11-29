@@ -25,6 +25,11 @@ BANZAI's (wrongly framed: BANZAI's own pixels were not either), and on two
 of the four MuSCAT cameras the sky's signal to noise was 0.67–0.88 of
 BANZAI's, from a different sky level, not more noise.
 
+Not run again since the FWHM came to be measured with moments matched to
+each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
+which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
+([How faint](faint.md)).
+
 ## 1. What is done
 
 **`plain_frame`.** The first extension with a 2-D image, or a camera's

@@ -4,16 +4,18 @@
 
 On 11 Pan-STARRS1 sets of IASC campaigns, with 100 synthetic asteroids
 injected into each (V 21.0–23.5), [`analyze_set`](@ref) found half of them
-down to V 21.72 frame by frame and V 21.84 with stacking (95% intervals
-V 21.60–21.80 and 21.71–22.04, resampling whole sets). Between V 22.0 and
-22.5, stacking found 53 of 231 where the frame-by-frame search found 26;
-fainter than V 22.5, 18 and 6 of 446. Pan-STARRS's own pipeline reaches
+down to V 21.34 frame by frame and V 21.56 with stacking (95% intervals
+V 21.14–21.64 and 21.26–21.88, resampling whole sets). Between V 22.0 and
+22.5, stacking found 32 of 242 where the frame-by-frame search found 11;
+fainter than V 22.5, 1 and 0 of 423. Pan-STARRS's own pipeline reaches
 about V 22 and IASC's searchers find objects 0.30 mag fainter on average
-(Miller et al. 2024): the pipeline reaches the start of the range where they
-work. These are from a third run, after the synthetic asteroids were found
-placed up to 1″ from where the search measures them on some frames
-([Sets kept aside](holdout.md)); the first two runs found half to V 21.67
-and 21.79.
+(Miller et al. 2024): on these sets the pipeline stops short of the range
+where they work. These are from a fourth run, after the FWHM, which sets
+the synthetic asteroids' width, was found held to about 4.5 px where the
+stars are up to 6 px wide, and the synthetic asteroids drawn fainter than
+their magnitude on wide frames. The third run, with asteroids sharper than
+the stars, found half to V 21.72 and 21.84; the first two, with them also
+placed up to 1″ off ([Sets kept aside](holdout.md)), to V 21.67 and 21.79.
 
 ## 1. Method
 
@@ -127,35 +129,101 @@ one's noise depends on its frame's zero point.
 
 The tables above it are the first two runs, with the injection as it was.
 
+### Fourth run: the FWHM and the injection fixed
+
+The FWHM had been measured in a 7×7 px box, which held it to about 4.5 px:
+on these frames 3.8–4.1 px, where the stars are 4.7–6.0 px wide by
+Gaussian-weighted moments matched to each star (4.9–5.6 px at half maximum
+on the widest). It sets the frames' 5σ limit and the width of the synthetic
+asteroids, so the asteroids had been drawn narrower than the stars. Run
+again once it was measured with those moments, declared before running,
+half were found at V 21.28 frame by frame and 21.49 with stacking. The
+declared change, at most 0.4 mag brighter, was met with stacking (0.35) and
+not frame by frame (0.44).
+
+That run showed a second fault. [`inject_movers`](@ref) had put the counts
+of the zero point's 5 px aperture into the whole Gaussian, which a 5 px
+aperture holds 99% of at a FWHM of 4 px and 87% of at 5.8: the bright
+synthetic asteroids came out 0.02–0.26 mag fainter than drawn, the most on
+the widest frames ([Uncertainties](uncertainties.md)). Each is now as
+bright inside that aperture as a star of its magnitude. Run again, declared
+before running (expected: between the third run and the one just
+described):
+
+| V | Injected | Frame by frame | With stacking |
+|:--|:--|:--|:--|
+| 21.00–21.25 | 114 | 73 (64%) | 82 (72%) |
+| 21.25–21.50 | 105 | 50 (48%) | 62 (59%) |
+| 21.50–21.75 | 105 | 29 (28%) | 49 (47%) |
+| 21.75–22.00 | 111 | 22 (20%) | 36 (32%) |
+| 22.00–22.25 | 128 | 9 (7%) | 24 (19%) |
+| 22.25–22.50 | 114 | 2 (2%) | 8 (7%) |
+| 22.50–23.50 | 423 | 0 | 1 |
+| **50% found at** | | **V 21.34** | **V 21.56** |
+| 95% interval, sets resampled | | V 21.14–21.64 | V 21.26–21.88 |
+
+Met: both 50% points lie between the two runs'. The asteroids drawn are
+the same as in the run before it, but not as in the third run's, as each
+one's noise depends on its frame's FWHM. `XY14_p10` is left out by the
+injection, which finds no star bright and isolated enough to measure its
+PSF, rather than by [`analyze_set`](@ref), which marks it unreliable.
+
+| Set | 5σ limit | 50% frame by frame | 50% with stacking | Stacked, not injected |
+|:--|:--|:--|:--|:--|
+| `XY15_p01` | 21.72 | — | — | 2 |
+| `XY25_p10` | 23.01 | 22.10 | 22.10 | 0 |
+| `XY26_p01` | 22.84 | 21.97 | 22.12 | 0 |
+| `XY42_p11` | 22.55 | 21.31 | 21.73 | 0 |
+| `XY45_p01` | 22.02 | — | — | 0 |
+| `XY45_p10` | 22.00 | — | 21.16 | 1 |
+| `XY45_p11` | 21.88 | — | 21.18 | 0 |
+| `XY54_p10` | 22.65 | 21.70 | 21.79 | 0 |
+| `XY72_p01` | 22.38 | 21.47 | 21.56 | 1 |
+| `XY72_p11` | 22.34 | 21.38 | 21.51 | 0 |
+| `XY73_p01` | 22.42 | 21.33 | 21.45 | 0 |
+
+A dash: fewer than half found in the brightest bin, V 21.0–21.25, so the
+50% point is brighter than the range injected. The 5σ limits are 0.1–0.5
+mag brighter than before, the most on the widest frames, as the limit's
+aperture is the FWHM. The 50% points are 0.38 mag brighter frame by frame
+and 0.28 with stacking than the third run's. Of that, the injection's
+fault made 0.06–0.07 (the run before this one), and the rest is the
+synthetic asteroids now as wide as the stars: the earlier runs measured
+the depth for objects sharper than these frames show any.
+
 ## 4. Discussion
 
 **Against IASC.** Miller et al. (2024) give Pan-STARRS's pipeline a limit of
 about V 22, from 3 detections in 4 exposures, and find the objects IASC's
 searchers report 0.30 ± 0.07 mag fainter on average than those it reports.
 Neither is a measured completeness, so the comparison is loose; but here no
-set but two reaches 50% at V 22.2, and between V 22.0 and 22.5 the pipeline
-finds about one in four with stacking. The direct case is NHU0002, at V≈22.3: found on its set,
+set reaches 50% at V 22.2, and between V 22.0 and 22.5 the pipeline finds
+about one in eight with stacking. The direct case is NHU0002, at V≈22.3: found on its set,
 and not in the MPC's Isolated Tracklet File ([Already reported](itf.md)).
 
-**Stacking.** It moves the 50% point by 0.12 mag on all sets together, from 0
-on four sets to 0.33 on `XY15_p01`, and finds 16 at V 22.25–22.5 where the
-frame-by-frame search finds 9. Past V 22.5 it finds 18 of 446, though the
-5σ limits of seven sets are fainter than that.
+**Stacking.** It moves the 50% point by 0.22 mag on all sets together, from 0
+on `XY25_p10` to 0.42 on `XY42_p11`, and finds 8 at V 22.25–22.5 where the
+frame-by-frame search finds 2. Past V 22.5 it finds 1 of 423, though the
+5σ limits of four sets are fainter than that. (In the third run, 0.12 mag
+and 18 of 446.)
 
-**The 5σ limit is not the depth.** The 50% point with stacking is 0.63–0.90
-mag brighter than the limit [`analyze_set`](@ref) reports, 0.81 on the
-median: that limit is a single source's in one frame, and a tracklet
+**The 5σ limit is not the depth.** The 50% point with stacking is 0.70–0.97
+mag brighter than the limit [`analyze_set`](@ref) reports, 0.83 on the
+median (0.63–0.90 and 0.81 in the third run): that limit is a single source's in one frame, and a tracklet
 needs the object in several.
 
 **Against the earlier test.** The injection test on the
 [Pan-STARRS1 sets](pan-starrs1.md#Completeness), with an earlier version,
-found 21% at V 22–22.5 frame by frame; here it was 4% (8 of 214), and 11%
-(26 of 231) with the injection fixed. The rest of the difference was not
+found 21% at V 22–22.5 frame by frame; here it was 4% (8 of 214), 11%
+(26 of 231) with the injection placed right, and 5% (11 of 242) with the
+asteroids as wide as the stars. The rest of the difference was not
 looked into.
 
 **What it does not cover.** Injected asteroids move in straight lines with a
 constant brightness; real ones may not. Only Pan-STARRS1, only
-sets of four frames. Why stacking stops near V 22.5 was not measured.
+sets of four frames. Why stacking stops near V 22.5 was not measured. The
+range injected starts too faint for these frames now: on four sets fewer
+than half are found in its brightest bin.
 
 ## 5. Reproducing
 
@@ -164,7 +232,7 @@ julia --project=. examples/faint_completeness.jl
 ```
 
 It reads the sets from `data/real/iasc` and keeps each set's result in
-`data/real/faint_completeness2` (the first runs' in `data/real/faint_completeness`); a second run only prints the tables.
+`data/real/faint_completeness4` (the earlier runs' in `data/real/faint_completeness`, `faint_completeness2` and `faint_completeness3`); a second run only prints the tables.
 
 ## References
 

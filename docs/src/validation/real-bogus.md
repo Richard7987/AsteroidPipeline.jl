@@ -14,6 +14,10 @@ found before were still found, and all 25 catalogued ones. Run again once
 the synthetic asteroids were placed through the search's own astrometric
 fit (some had been up to 1″ off): from 80 to 12, with 583 of 589 still found
 and 24 catalogued in each search. On [12 sets kept aside](holdout.md), 532 of 533.
+Run once more after the synthetic asteroids were drawn as wide as the
+stars and as bright as their magnitude: 9 other tracklets without the test
+and 4 with it, 452 of 455 still found, 23 catalogued in each search; on the
+sets kept aside, 381 of 381.
 
 ## 1. Method
 
@@ -144,6 +148,38 @@ eight uncrowded fields, 3 other tracklets without the test and 2 with it,
 against 8 before, 6 of which were on the four of them with a frame placed
 off. The 6 synthetic asteroids fewer at 6σ are on `XY25_p10` and `XY26_p01`.
 
+**Run again, the FWHM and the injection fixed.** The FWHM, which sets the
+synthetic asteroids' width, had been held to about 4.5 px where these
+stars are up to 6 px wide, and [`inject_movers`](@ref) drew the asteroids
+up to 0.26 mag fainter than their magnitude on wide frames
+([How faint](faint.md)). Each fix was declared before its run; once both
+were in, with the same seeds:
+
+| Set | Without: synthetic | other | At 8σ: synthetic | other | At 6σ: synthetic | other |
+|:--|--:|--:|--:|--:|--:|--:|
+| `XY15_p01` | 14 | 0 | 14 | 0 | 14 | 0 |
+| `XY25_p10` | 67 | 5 | 67 | 1 | 65 | 1 |
+| `XY26_p01` | 62 | 1 | 62 | 1 | 62 | 1 |
+| `XY42_p11` | 53 | 1 | 53 | 0 | 52 | 0 |
+| `XY45_p01` | 35 | 1 | 35 | 1 | 35 | 1 |
+| `XY45_p10` | 34 | 0 | 34 | 0 | 34 | 0 |
+| `XY45_p11` | 29 | 0 | 29 | 0 | 29 | 0 |
+| `XY54_p10` | 44 | 1 | 44 | 1 | 44 | 1 |
+| `XY72_p01` | 40 | 0 | 40 | 0 | 40 | 0 |
+| `XY72_p11` | 36 | 0 | 36 | 0 | 36 | 0 |
+| `XY73_p01` | 41 | 0 | 41 | 0 | 41 | 0 |
+| All | 455 | 9 | 455 | 4 | 452 | 4 |
+
+Met, as declared: more synthetic asteroids than with the FWHM fixed alone
+(423, 423, 420) and fewer than before it (589, 587, 583), now that they are
+as wide as the stars. 23 catalogued asteroids were identified in all three
+searches, one fewer than before; SkyBoT failed during the run and JPL's
+list was used instead, and the one missed was not traced. The other
+tracklets without the test fell from 80 to 9. Between the two runs the
+star and faint tests became defaults and the candidates' photometry
+changed, and the fall was not traced to one of them: on these fields the
+dipole test now takes out 5 tracklets where it took out 68.
+
 ### With stacking, and the other validations
 
 [`stack_search`](@ref) takes the same `max_negative`, for a track with such a
@@ -179,7 +215,7 @@ fewer real ones overall. Its use here was to show which measurement the
 filters lacked.
 
 **The cost of the test.** The 5 synthetic asteroids lost at 6σ, 1% of
-those found (6 of 589 in the second run), were all on the crowded fields, where a real object is more
+those found (6 of 589 in the second run, 3 of 455 in the last), were all on the crowded fields, where a real object is more
 often within 4 px of a star's residual. An asteroid passing a star is lost
 in that frame with or without the test; with it, also when the star is
 merely close.

@@ -8,6 +8,11 @@ already in the MPC's Isolated Tracklet File (ITF): reported by Pan-STARRS's
 own pipeline, in 3 of the 4 exposures each, 0.10–0.21″ from our positions.
 IASC rejects such a tracklet as a duplicate. The other 3 were not reported.
 
+Not run again since the FWHM came to be measured with moments matched to
+each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
+which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
+([How faint](faint.md)).
+
 ## 1. Method
 
 The ITF holds the observations reported to the MPC that are not yet linked to

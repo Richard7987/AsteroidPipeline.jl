@@ -54,6 +54,18 @@ Same sets, seeds and settings; nothing else changed. Expected: the
 synthetic asteroids, now as wide as the stars, found less often at a given
 V, so the magnitude of 50% brighter than the second run's, by at most 0.4
 mag, frame by frame and with stacking. Cache data/real/faint_completeness3.
+
+Run again after inject_movers came to draw each synthetic asteroid as bright
+inside the zero point's 5 px aperture as a star of its magnitude
+(2026-11-28). It had put the zero point's counts into the whole Gaussian, of
+which a 5 px aperture holds 99% at a FWHM of 4 px and 87% at 5.8: since the
+FWHM fix, bright synthetic asteroids came out 0.02-0.26 mag fainter than
+drawn, the most on the widest frames (uncertainty_test5). The paragraph
+above is wrong in one point: the photometry's aperture is 5 px, not the
+FWHM. Same sets, seeds and settings. Expected: the magnitude of 50% fainter
+than the third run's (V 21.28 frame by frame, 21.49 with stacking) and not
+fainter than the second's (21.72, 21.84). Cache
+data/real/faint_completeness4.
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
@@ -62,7 +74,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
 const EDGES = 21.0:0.25:23.5
 
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness3")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness4")
 
 orbits = read_mpcorb(download_mpcorb())
 function measure(k, name)
