@@ -64,10 +64,15 @@ from the version picker at the top right.
   [`gaia_cache_dir`](@ref)`()` asks for them again.
 - A frame's FWHM is measured with Gaussian-weighted second moments matched
   to each star. The fixed 7×7 px box held it to about 4.5 px, short on
-  frames with a wider PSF; it sets the photometry's aperture, the frame's
-  limit, a position's uncertainty and the synthetic asteroids' width.
-  Stars of 2, 4 and 8 px are now measured within 4%. The validations are
-  being run again.
+  frames with a wider PSF; it sets the frame's limit, a position's
+  uncertainty, the radius of the star test and the synthetic asteroids'
+  width. Stars of 2, 4 and 8 px are now measured within 4%. The validations
+  are being run again.
+- [`inject_movers`](@ref) draws a synthetic asteroid as bright inside the
+  zero point's aperture (`aperture_radius`, 5 px) as a star of its
+  magnitude. It put the zero point's counts into the whole Gaussian, so that
+  on frames with a wide PSF the asteroids came out fainter than drawn: by
+  up to 0.26 mag on Pan-STARRS1 once the FWHM was measured right.
 
 ## 1.7.0 — 2026-11-21
 
