@@ -14,8 +14,12 @@ seen): the dipole test kept 532 of 533 synthetic asteroids and every
 catalogued one, as on the 11 sets; half were found at V 21.57 frame by
 frame (21.49–21.67), against 21.72 there, not met, and at V 21.67 with
 stacking (21.53–21.86), against 21.84, met. These sets are shallower than
-the 11, by a median 0.1 mag at their 5σ limit. The next campaign's sets are
-the clean test.
+the 11, by a median 0.1 mag at their 5σ limit. Run a third time once the
+synthetic asteroids were drawn as wide as the stars and as bright as their
+magnitude: 381 of 381 kept by the dipole test, the catalogued ones the same,
+and half found at V 21.17 frame by frame and 21.27 with stacking, against
+21.34 and 21.56 on the 11, neither met. The next campaign's sets are the
+clean test.
 
 ## 1. The sets
 
@@ -174,3 +178,55 @@ than a set's limit here, 0.89 there. Frame by frame, no asteroid fainter than
 V 22.25 was found here (0 of 613), against 15 of 568 on the 11 sets. What
 makes the difference was not measured; nothing is changed on it, by the
 rules.
+
+## 7. Third run: the FWHM and the injection fixed
+
+The FWHM had been held to about 4.5 px where these stars are up to 6 px
+wide, and the synthetic asteroids drawn fainter than their magnitude on wide
+frames ([How faint](faint.md)). Both fixed, these 12 sets were run a third
+time, declared before running, against the values the 11 sets give with the
+same injector. A first start of this run was stopped before any result,
+the second fix made while it loaded.
+
+| | Expected | Measured on 12 sets | |
+|:--|:--|:--|:--|
+| synthetic asteroids found with the dipole test, over without | 452 of 455, 99.3% | 381 of 381, 100% (99–100%) | met |
+| other tracklets the test leaves | 4 of 9 | 4 of 4 | not measurable |
+| catalogued asteroids identified | the same | the same 8 | met |
+| half found, frame by frame | V 21.34 | V 21.17 (21.13–21.25) | not met |
+| half found, with stacking | V 21.56 | V 21.27 (21.17–21.38) | not met |
+
+| Set | Synthetic found, of 100 (V 20–23) | Catalogued | Other tracklets | 5σ limit | Half found, frame by frame | with stacking |
+|:--|--:|--:|--:|:--|:--|:--|
+| `XY02_p00` | 29 | 2 | 1 | 21.86 | — | V 21.62 |
+| `XY04_p01` | 23 | 0 | 0 | 22.18 | V 21.16 | V 21.27 |
+| `XY04_p10` | 28 | 0 | 0 | 22.12 | — | V 21.38 |
+| `XY04_p11` | 23 | 1 | 0 | 22.09 | — | V 21.12 |
+| `XY05_p00` | 32 | 1 | 2 | 22.30 | V 21.23 | V 21.27 |
+| `XY05_p01` | 26 | 0 | 0 | 22.26 | V 21.22 | V 21.31 |
+| `XY55_p00` | 42 | 0 | 1 | 22.39 | V 21.44 | V 21.46 |
+| `XY55_p01` | 31 | 4 | 0 | 22.38 | V 21.29 | V 21.33 |
+| `XY55_p10` | 39 | 0 | 0 | 22.34 | V 21.33 | V 21.40 |
+| `XY55_p11` | 39 | 0 | 0 | 22.37 | V 21.31 | V 21.38 |
+| `XY75_p01` | 41 | 0 | 0 | 22.05 | — | — |
+| `XY75_p10` | 28 | 0 | 0 | 22.09 | V 21.12 | V 21.42 |
+
+A dash: fewer than half found in the brightest bin, V 21.0–21.25.
+
+| V | Injected | Frame by frame | With stacking |
+|:--|:--|:--|:--|
+| 21.00–21.25 | 119 | 67 (56%) | 72 (61%) |
+| 21.25–21.50 | 110 | 27 (25%) | 47 (43%) |
+| 21.50–21.75 | 116 | 2 (2%) | 26 (22%) |
+| 21.75–22.00 | 126 | 0 (0%) | 27 (21%) |
+| 22.00–22.25 | 123 | 0 (0%) | 19 (15%) |
+| 22.25–22.50 | 114 | 0 (0%) | 8 (7%) |
+| 22.50–23.50 | 492 | 0 | 0 |
+
+As in the second run these sets are shallower than the 11: their 5σ limits,
+now with the FWHM measured right, are V 21.86–22.39 (median 22.22), those of
+the 11 V 21.72–23.01 (median 22.38). The catalogued asteroids were 10 in
+the second run; SkyBoT failed during this one, and JPL's list was used
+instead. The range injected starts too faint for these frames now: frame
+by frame, fewer than half are found in its brightest bin on four sets, and
+none fainter than V 21.75 on any.

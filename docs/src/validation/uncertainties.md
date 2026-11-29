@@ -7,12 +7,15 @@
 [`ades_psv`](@ref) reports them to the MPC as `rmsRA`, `rmsDec` and `rmsMag`.
 Against JPL's ephemerides of the 12 numbered asteroids identified on 11
 Pan-STARRS1 campaign sets (45 points), the position errors divided by the
-uncertainties have a standard deviation of 1.19 (robustly 1.01), 64% of them
-within 1 and 91% within 2, and no offset: −0.007″ in RA, −0.019″ in Dec. On
+uncertainties have a standard deviation of 1.06 (robustly 1.02), 67% of them
+within 1 and 93% within 2, and no offset: −0.007″ in RA, −0.019″ in Dec
+(1.19 before the frame's FWHM was measured right, which sets the bound on
+the centroid). On
 synthetic asteroids the magnitude uncertainties were about right for most
 points (robust deviation 1.2) and far too small for a few, stars in the
 aperture; since the photometry takes out what lies still and measures the
-noise in empty apertures, their deviation is 1.06 (robust 0.97); the position ones first came out 1.5 times too small with a
+noise in empty apertures, their deviation is 1.06 (robust 0.97), and 1.15
+(robust 1.04) with the synthetic asteroids drawn as wide as the stars; the position ones first came out 1.5 times too small with a
 mean offset of 0.05″, which were the test's: placed through the same fit as
 the search's, the errors are smaller than the uncertainties and the offset
 is gone. A first model of the position uncertainty was 4 times too small and
@@ -118,6 +121,33 @@ third run's. Same sets and seeds, so the same asteroids.
 All four expectations are met: the magnitude uncertainties are now the
 right size, and the few points far off are gone.
 
+**Fifth and sixth runs**, after the FWHM, which sets the Cramér–Rao bound
+and the synthetic asteroids' width, was found held to about 4.5 px where
+these stars are up to 6 px wide ([How faint](faint.md)). Declared before
+the fifth: both deviations between 0.8 and 1.25, fewer than 1% of points
+beyond 5. The positions held (1.19, robust 0.89), the magnitudes did not:
+1.72 (robust 1.52), 3.9% beyond 5. The bright synthetic asteroids came out
+0.02–0.26 mag fainter than drawn, set by set as the share of the drawn
+Gaussian that falls outside the zero point's 5 px aperture: from 1% at a
+FWHM of 4 px to 13% at 5.8. [`inject_movers`](@ref) had put the
+aperture's counts into the whole Gaussian; each asteroid is now as bright
+inside that aperture as a star of its magnitude. The sixth run, declared
+before it with the same expectations and the positions within 0.1 of the
+fifth's, same sets and seeds:
+
+| | Points | Error, median | Uncertainty, median | Deviation (robust) | Within 1 / 2 | Beyond 5 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Position, all | 1,749 | 0.045″ | 0.074″ | 1.20 (0.90) | 72% / 93% | |
+| Magnitude, all | 1,749 | 0.044 | 0.059 | 1.15 (1.04) | 62% / 93% | 0.2% |
+| V 19.5–20.5 | 929 | 0.034 | 0.041 | 1.22 (1.02) | 59% / 90% | 0.4% |
+| V 20.5–21.5 | 660 | 0.061 | 0.091 | 1.00 (0.96) | 67% / 96% | 0.0% |
+| V 21.5–22.0 | 160 | 0.111 | 0.168 | 1.05 (1.01) | 63% / 96% | 0.0% |
+| stacked tracklets | 128 | 0.124 | 0.173 | 0.98 (1.02) | 63% / 97% | 0.0% |
+
+All met. The synthetic asteroids' position errors are larger than in the
+fourth run (a median 0.045″ against 0.026″), now that they are as wide as
+the stars, and their deviation is 1.20 where it was 0.91.
+
 ## 3. Catalogued asteroids
 
 **Design**, declared before running (`examples/known_astrometry_test.jl`):
@@ -141,6 +171,19 @@ in 2019 (the MPC's, which identified it, is a later one). Of the rest, 2016
 SX110's 4 points are 0.46″ off in RA together, the way an orbit's error
 shows. Over the 11 sets' means the error is +0.043 ± 0.044″ in RA and
 −0.012 ± 0.012″ in Dec: no offset.
+
+Run again after the FWHM fix, declared before it (expected: the mean
+errors still consistent with 0, the deviation no larger than 1.19). SkyBoT
+failed during the run, and JPL's list of the asteroids in each field was
+used instead; 2019 UA185 again left out:
+
+| | Points | Objects | Error, median | Uncertainty, median | Deviation (robust) | Within 1 / 2 | Mean error RA, Dec |
+|:--|--:|--:|--:|--:|--:|--:|:--|
+| numbered | 45 | 12 | 0.055″ | 0.082″ | 1.06 (1.02) | 67% / 93% | −0.007″, −0.019″ |
+| unnumbered | 47 | 13 | 0.055″ | 0.070″ | 1.37 (1.00) | 64% / 89% | +0.054″, +0.002″ |
+
+Met: over the 11 sets' means, +0.042 ± 0.044″ in RA and −0.010 ± 0.012″ in
+Dec, and the numbered asteroids' deviation is 1.06.
 
 ## 4. What it means
 

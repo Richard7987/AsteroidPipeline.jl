@@ -13,22 +13,24 @@ asteroids in the frames were checked against JPL.
 The results:
 
 - **Depth.** On all three, half of the synthetic asteroids are found frame
-  by frame 0.8–1.2 mag brighter than the frames' 5σ limit, as on
-  Pan-STARRS1 (0.89).
+  by frame 0.6–0.9 mag brighter than the frames' 5σ limit, as on
+  Pan-STARRS1 (0.95).
 - **Catalogued asteroids** are found as often as synthetic ones of the same
   brightness.
-- **Positions and their uncertainties** hold on synthetic asteroids, on
-  every instrument.
+- **Positions and their uncertainties** hold on synthetic asteroids on
+  DECam; on ZTF and Las Cumbres the errors over the uncertainties have a
+  deviation of 1.46–1.48, with 87–88% within 2.
 - **Against JPL**, the catalogued asteroids' positions hold on DECam and
-  Las Cumbres but not on ZTF: a deviation of 1.67 on 23 points.
+  Las Cumbres but not on ZTF: a deviation of 1.84 on 23 points.
 - **False candidates.** At most 2 unidentified tracklets per set were
   expected. In the second run there were 4.5 to 1,000 per set, nearly all on
   crowded fields: stars left by the subtraction, faint noise, and fields
   whose Gaia catalogue had come back cut short. With the fixes, Las Cumbres
-  has 1.0 per set and ZTF 0.3. DECam's set in z, in the galactic bulge, still
-  leaves 128, where it left 2,998.
+  has 0.8 per set and ZTF 0.2. DECam's set in z, in the galactic bulge, still
+  leaves 110, where it left 2,998.
 
-The test led to eight fixes in the package. The first run's magnitude
+The test led to ten fixes in the package, among them the measurement of
+the FWHM, which a fixed box had held to about 4.5 px. The first run's magnitude
 uncertainties were 3–5 times too small, and the candidate photometry was
 replaced. The false candidates led to two new tests in
 [`analyze_set`](@ref) and to completing cut Gaia answers. Every run is
@@ -174,6 +176,30 @@ synthetic asteroids against 102 and Pan-STARRS1 as many, but the expectations
 above were not met, and the radius is 15 px again. The results reported are
 the fourth run's.
 
+**Sixth and seventh runs: the FWHM and the synthetic asteroids'
+brightness.** The FWHM had been measured in a 7×7 px box, which held it to
+about 4.5 px: ZTF's frames gave 2.6–2.8 px where moments matched to each
+star give 2.1–2.3 (its headers 1.9–2.1″), and Las Cumbres' and DECam's
+3.3–4.1 px where they give 3.4–6.0. It sets the frames' L, a position's
+Cramér–Rao bound, the radius of `star_test` and the synthetic asteroids'
+width. Every set was run again once it was measured with those moments,
+declared before running (expected: on each instrument, the catalogued
+asteroids against JPL no further from 1, and no more unidentified
+tracklets). Las Cumbres and DECam met both; ZTF had fewer unidentified
+tracklets (0.2 per set) but a deviation against JPL of 1.84, where it was
+1.67: with the narrower FWHM its bound is smaller, and its uncertainties,
+already short, shorter. That run also showed the synthetic asteroids drawn
+fainter than their magnitude on wide frames ([How faint](faint.md)), and
+the seventh, declared before it, has them as bright inside the zero point's
+aperture as a star of their magnitude. Expected of it: each instrument's
+magnitude deviation no further from 1 than in the sixth (ZTF 1.39, Las
+Cumbres 1.33, DECam 1.01), and little change on ZTF. ZTF stayed at 1.39 and
+Las Cumbres came to 1.21; DECam came to 0.98, 0.02 from 1 where 1.01 was
+0.01: not met, by a margin no larger than the run-to-run scatter. The rest
+of the seventh run is as the sixth's. Its V50 on ZTF, −0.62 against −1.18,
+is the largest change: L and the synthetic asteroids' width both follow the
+FWHM, which on ZTF fell where it rose elsewhere.
+
 **The two tests on Pan-STARRS1.** Before the third run they were measured on
 the 11 reliable Pan-STARRS1 sets of [the dipole test](real-bogus.md), 100
 synthetic asteroids added to each (V 20–23), without stacking
@@ -190,52 +216,54 @@ identified, and no more other tracklets.
 All three are met. On these uncrowded fields `star_test` changes nothing;
 `faint_test` takes out 8 of the 11.
 
+Run again after the FWHM and injection fixes, declared before each run with
+the same expectations: neither test 452 synthetic, 23 catalogued, 14 other;
+`star_test` the same; both 452, 23 and 4. All three met again.
 ## 4. Results
 
 ### By set, last run
 
-The last run is the third for Las Cumbres and DECam's r sets, the fourth for
-the others (section 3). V50 is relative to L and computed frame by frame; it
-is shown only where the sets are counted. Unidentified tracklets are given
-for the second, third and last runs.
+The last run is the seventh (section 3), with the FWHM and the synthetic
+asteroids' brightness fixed. V50 is relative to L and computed frame by
+frame; it is shown only where the sets are counted. Unidentified tracklets
+are given for the second, third, fourth or fifth, and last runs.
 
 | Set | Frames | L | ZTF's limit | Unidentified | V50 frame by frame | V50 with stacking | Time |
 |:--|--:|--:|--:|--:|--:|--:|--:|
-| **ZTF** f0382_c06 (\|b\| < 10°) | 5 | 18.98 | 19.14 | 34 → 24 → 1 | −1.06 | −1.00 | 1,654 s |
-| f0382_c13 (\|b\| < 10°) | 4 | 18.85 | 18.79 | 17 → 1 → 1 | −1.30 | −1.27 | 861 s |
-| f0382_c15 (\|b\| < 10°) | 4 | 18.90 | 19.20 | 0 → 0 → 0 | −1.67 | −1.67 | 784 s |
-| f0468_c05 | 5 | 19.64 | 20.25 | 0 → 0 | −0.51 | −0.51 | 315 s |
-| f0574_c06 | 5 | 19.48 | 19.54 | 0 → 0 | −0.56 | −0.56 | 217 s |
-| f0621_c10 | 4 | 20.38 | 20.84 | 0 → 0 | −1.42 | −1.42 | 263 s |
-| **Las Cumbres** AD Leonis, H-alpha | 5 | 16.73 | | 5 → 1 | — | — | 171 s |
-| ASAS J064437, V | 5 | 18.98 | | 2 → 0 | −0.56 | −0.56 | 340 s |
-| K2-25, r′ | 5 | 20.11 | | 0 → 0 | −0.76 | −0.27 | 85 s |
-| TIC 118555069, i′ | 5 | 18.58 | | 1 → 0 | −0.88 | −0.62 | 91 s |
-| TOI-3884, 12 Dec, r′ | 5 | 22.08 | | 6 → 3 | — | −1.25 | 352 s |
-| TOI-3884, 14 Dec, r′ | 5 | 20.70 | | 13 → 2 | −1.26 | −1.26 | 308 s |
-| **DECam** 15 Mar, r, CCD 37 | 5 | 23.77 | | 0 → 0 | −0.85 | −0.23 | 133 s |
-| 18 Mar, z, CCD 9 | 5 | 20.05 | | 2,998 → 129 → 128 | — | — | 5,421 s |
-| 21 Mar, r, CCD 32 | 5 | 23.77 | | 1 → 1 | −0.95 | −0.24 | 128 s |
+| **ZTF** f0382_c06 (\|b\| < 10°) | 5 | 18.88 | 19.14 | 34 → 24 → 1 → 1 | −1.38 | −1.38 | 346 s |
+| f0382_c13 (\|b\| < 10°) | 4 | 18.72 | 18.79 | 17 → 1 → 1 → 0 | −0.73 | −0.73 | 238 s |
+| f0382_c15 (\|b\| < 10°) | 4 | 18.81 | 19.20 | 0 → 0 → 0 → 0 | — | — | 163 s |
+| f0468_c05 | 5 | 19.79 | 20.25 | 0 → 0 → 0 | −0.62 | −0.62 | 443 s |
+| f0574_c06 | 5 | 19.40 | 19.54 | 0 → 0 → 0 | −0.53 | −0.53 | 243 s |
+| f0621_c10 | 4 | 20.57 | 20.84 | 0 → 0 → 0 | −0.44 | −0.44 | 304 s |
+| **Las Cumbres** AD Leonis, H-alpha | 5 | 16.93 | | 5 → 1 → 1 | — | −1.80 | 197 s |
+| ASAS J064437, V | 5 | 18.71 | | 2 → 0 → 0 | −0.71 | −0.69 | 355 s |
+| K2-25, r′ | 5 | 20.01 | | 0 → 0 → 0 | −0.78 | −0.27 | 132 s |
+| TIC 118555069, i′ | 5 | 18.41 | | 1 → 0 → 0 | −0.78 | −0.12 | 181 s |
+| TOI-3884, 12 Dec, r′ | 5 | 21.91 | | 6 → 3 → 2 | — | −1.69 | 471 s |
+| TOI-3884, 14 Dec, r′ | 5 | 20.37 | | 13 → 2 → 2 | −1.32 | −1.32 | 346 s |
+| **DECam** 15 Mar, r, CCD 37 | 5 | 23.65 | | 0 → 0 → 0 | −0.96 | +0.04 | 151 s |
+| 18 Mar, z, CCD 9 | 5 | 19.97 | | 2,998 → 129 → 128 → 110 | — | — | 490 s |
+| 21 Mar, r, CCD 32 | 5 | 23.57 | | 1 → 1 → 1 | −0.91 | −0.38 | 178 s |
 
 A dash is a V50 that the fractions found do not define: half is never
-reached, or is reached more than once. The fourth run's times are longer:
-with the whole catalogue, matching stars to detections, which compared every
-star with every detection, took most of it. It now looks only at the
-detections near each star, with the same matches.
+reached, or is reached more than once. The z set took 5,421 s in the fourth
+run, most of it in dropping tracklets that share two points with a longer
+one; that check now looks only at those sharing a point.
 
 ### Expectations, by run
 
-The first run's value is given first, then the second's, then the last
-run's.
+The first run's value is given first, then the second's, then the fourth's,
+then the seventh's, the last.
 
 | | ZTF | Las Cumbres | DECam |
 |:--|:--|:--|:--|
-| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18: met | −0.78 → −0.78 → −0.82: met | −0.90 → −0.90 → −0.90: met |
-| 2. catalogued against synthetic | met → met → met | met → met → met | met → met → met |
-| 3. unidentified per set | 10.2 → 8.5 → 0.3: met | 4.5 → 4.5 → 1.0: met | 1,000 → 1,000 → 43.0: **not met** |
-| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92%: met | 1.49, 90% → 1.47, 90% → 1.47, 90%: **not met** | 1.16, 92% → 1.19, 92% → 1.22, 92%: met |
-| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23): **not met** | 1.44 (27) → 1.20 (27) → 1.20 (27): met | 1.40 (8) → 1.19 (12) → 1.19 (12): met |
-| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) |
+| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18 → −0.62: met | −0.78 → −0.78 → −0.82 → −0.78: met | −0.90 → −0.90 → −0.90 → −0.94: met |
+| 2. catalogued against synthetic | met → met → met → met | met → met → met → met | met → met → met → met |
+| 3. unidentified per set | 10.2 → 8.5 → 0.3 → 0.2: met | 4.5 → 4.5 → 1.0 → 0.8: met | 1,000 → 1,000 → 43.0 → 37.0: **not met** |
+| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92% → 1.46, 87%: **not met** | 1.49, 90% → 1.47, 90% → 1.47, 90% → 1.48, 88%: **not met** | 1.16, 92% → 1.19, 92% → 1.22, 92% → 1.28, 92%: met |
+| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23) → 1.84 (23): **not met** | 1.44 (27) → 1.20 (27) → 1.20 (27) → 1.06 (31): met | 1.40 (8) → 1.19 (12) → 1.19 (12) → 1.14 (12): met |
+| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) → 1.39 (0.78) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) → 1.21 (0.90) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) → 0.98 (0.86) |
 
 ZTF's third run had 4.2 unidentified tracklets per set, DECam's 43.3. On
 Las Cumbres, expectation 4's deviation is within 1.5 but the fraction
@@ -250,19 +278,19 @@ traced.
 
 | V − L | ZTF: injected | frame by frame | with stacking | Las Cumbres: injected | frame by frame | with stacking | DECam: injected | frame by frame | with stacking |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| −2.00 to −1.75 | 66 | 64% | 64% | 68 | 59% | 79% | 30 | 60% | 63% |
-| −1.75 to −1.50 | 47 | 64% | 64% | 57 | 67% | 79% | 28 | 79% | 79% |
-| −1.50 to −1.25 | 68 | 59% | 59% | 53 | 60% | 74% | 37 | 70% | 70% |
-| −1.25 to −1.00 | 61 | 61% | 62% | 60 | 55% | 60% | 26 | 42% | 46% |
-| −1.00 to −0.75 | 64 | 53% | 55% | 70 | 36% | 41% | 27 | 33% | 52% |
-| −0.75 to −0.50 | 62 | 48% | 50% | 62 | 24% | 42% | 25 | 16% | 64% |
-| −0.50 to −0.25 | 55 | 16% | 16% | 59 | 7% | 25% | 25 | 4% | 36% |
-| −0.25 to 0.00 | 64 | 6% | 6% | 50 | 0% | 12% | 34 | 0% | 21% |
-| 0.00 to +0.25 | 52 | 0% | 0% | 63 | 0% | 5% | 33 | 0% | 9% |
-| +0.25 to +0.50 | 61 | 0% | 0% | 58 | 0% | 0% | 35 | 0% | 9% |
+| −2.00 to −1.75 | 65 | 52% | 54% | 55 | 76% | 89% | 25 | 60% | 60% |
+| −1.75 to −1.50 | 51 | 69% | 69% | 75 | 67% | 71% | 29 | 69% | 69% |
+| −1.50 to −1.25 | 61 | 64% | 64% | 63 | 63% | 67% | 30 | 60% | 60% |
+| −1.25 to −1.00 | 54 | 57% | 57% | 64 | 48% | 50% | 35 | 57% | 66% |
+| −1.00 to −0.75 | 62 | 61% | 61% | 62 | 45% | 52% | 32 | 22% | 44% |
+| −0.75 to −0.50 | 69 | 42% | 42% | 42 | 14% | 38% | 24 | 0% | 38% |
+| −0.50 to −0.25 | 57 | 21% | 23% | 64 | 8% | 28% | 35 | 3% | 54% |
+| −0.25 to 0.00 | 65 | 6% | 8% | 60 | 2% | 8% | 36 | 0% | 36% |
+| 0.00 to +0.25 | 64 | 0% | 0% | 62 | 0% | 3% | 26 | 0% | 27% |
+| +0.25 to +0.50 | 52 | 0% | 0% | 53 | 0% | 6% | 28 | 0% | 7% |
 
-DECam's columns include the z set, where 2 of 100 were found (none in the
-second and third runs).
+DECam's columns include the z set, where 1 of 100 was found (2 in the fourth
+run, none in the second and third).
 
 ## 5. The magnitudes, and the photometry replaced
 
@@ -301,34 +329,53 @@ found.
 4 m, with nothing set for them, the search reaches the same depth relative
 to the frames' limit as on Pan-STARRS1. It finds catalogued asteroids as
 often as synthetic ones. Its position uncertainties hold on synthetic
-asteroids. Against JPL they hold on DECam and Las Cumbres, on small samples
-(12 and 27 points).
+asteroids on DECam and are 1.5 times too small on ZTF and Las Cumbres.
+Against JPL they hold on DECam and Las Cumbres, on small samples (12 and 31
+points).
 
 **False candidates.** In the second run the search left too many on
 crowded fields: 34 and 17 on ZTF's f0382_c06 and c13, 13 on Las Cumbres'
 TOI-3884 field on 14 December. They were stars left by the subtraction,
 faint noise, and stars missing from Gaia answers cut short. With the two
-tests and whole answers, ZTF leaves 0.3 per set and Las Cumbres 1.0, with
-as many synthetic asteroids found; on Pan-STARRS1 the tests took out 8 of 11
-other tracklets and none of 583 synthetic asteroids.
+tests and whole answers, ZTF leaves 0.2 per set and Las Cumbres 0.8, with
+as many synthetic asteroids found; on Pan-STARRS1 the tests took out 10 of
+14 other tracklets and none of 452 synthetic asteroids.
 
 **DECam's z set.** It is in the galactic bulge (DECaPS, l ≈ 1.5°,
 b ≈ −3.7°): five 30 s exposures in morning twilight, the sky rising from
 717 to 5,946 counts, and the seeing twice as large on one frame as on the
-others. It still leaves 128 unidentified tracklets and finds 2 of its 100
-synthetic asteroids, even those 2 mag brighter than L. Its L, 20.05, is
+others. It still leaves 110 unidentified tracklets and finds 1 of its 100
+synthetic asteroids, even those 2 mag brighter than L. Its L, 19.97, is
 measured in empty apertures, which a field this crowded has few of. Most
 of its synthetic asteroids are lost where the pieces of a trail are merged,
 among clusters of star residuals; a smaller merging radius found 7 but left
-2,745 unidentified tracklets (section 3).
+2,745 unidentified tracklets (section 3). The cause is the crowding, not the
+seeing: the field holds 112,893 Gaia stars, against 394 on the r set of 15
+March, and its difference images 3,415–22,213 detections per frame, against
+30–166 there, at the same FWHM (`examples/injection_stages.jl` and
+`examples/merge_density.jl`). A template that is the median of the same
+five frames, aligned to the pixel and not matched in PSF, cannot take out a
+field this dense. What it needs is a PSF-matched subtraction against a deep
+reference image of another night ([`zogy_subtract`](@ref) exists, but
+[`analyze_set`](@ref) does not use it); until then such fields are a
+limitation of the search, and [`analyze_set`](@ref) is not to be trusted on
+them.
 
-**ZTF.** Even bright synthetic asteroids are found only 59–64% of the time.
+**ZTF.** Even bright synthetic asteroids are found only 52–69% of the time.
 Its sets span 13–22 min, so objects slower than 38–69″/h move less than four
 seeings across the frames and are subtracted with the stars: `analyze_set`
 warns of this on every ZTF set. Its catalogued positions are off by more
-than their uncertainties (robust deviation 1.75) on 23 points of 3 sets,
-with the whole Gaia catalogue as without it. Its magnitudes have tails the
-new photometry did not remove.
+than their uncertainties (deviation 1.84, robust 1.83) on 23 points of 3
+sets, with the whole Gaia catalogue as without it. The frames' fit is not
+the cause: Gaia stars on the same frames, measured as a candidate is and
+with the uncertainty a candidate there would get
+(`examples/star_astrometry.jl`), are about right where the fit's term or
+the Cramér–Rao bound dominates (0.95–1.03 and 0.71–1.06), and 1.19–1.46
+times their uncertainty where the two are alike. Las Cumbres' stars are
+there too, at 1.23 and 1.31. The uncertainty is short at intermediate
+signal-to-noise on every instrument tried, a little more on ZTF; what is
+left of ZTF's 1.84 is its few catalogued asteroids' own, and more ZTF sets
+are needed to tell. Its magnitudes' deviation is 1.39, robustly 0.78.
 
 **Not tested here:** fields far from the ecliptic, and instruments other
 than these three.

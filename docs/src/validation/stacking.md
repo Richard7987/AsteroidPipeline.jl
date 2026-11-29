@@ -12,6 +12,11 @@ candidates, of which two look like real faint objects and one is a diffuse
 moving patch it can't tell from one. On a field whose noise is far from
 Gaussian, it added nothing.
 
+Not run again since the FWHM came to be measured with moments matched to
+each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
+which held it to about 4.5 px. It sets the synthetic asteroids' width and the frames' limit
+([How faint](faint.md)).
+
 ## 1. Method
 
 The frames' differences from their median ([`stack_difference`](@ref)) are
