@@ -146,7 +146,7 @@ function run(movers, truth, label)
     isempty(rms) || @printf("orbit rms of the right linkages: median %.2f\", max %.2f\"\n", median(rms), maximum(rms))
 end
 
-run(movers, truth, "Real tracklets only")
+abspath(PROGRAM_FILE) == (@__FILE__) && run(movers, truth, "Real tracklets only")
 
 # False tracklets moving like asteroids: each night, FALSE_PER_REAL per real
 # tracklet, with the epochs of one real tracklet of that night, the motion
@@ -177,4 +177,4 @@ false_movers = map(enumerate(movers)) do (night, rows)
     end
     Table(out)
 end
-run(false_movers, merge(truth, truth_false), "With $FALSE_PER_REAL false tracklets per real one")
+abspath(PROGRAM_FILE) == (@__FILE__) && run(false_movers, merge(truth, truth_false), "With $FALSE_PER_REAL false tracklets per real one")
