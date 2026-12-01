@@ -7,6 +7,15 @@ from the version picker at the top right.
 
 **Added**
 
+- [Validation: other tools on the same data](validation/comparison.md):
+  [`link_nights`](@ref) against HelioLinC on the tracklets of the linking
+  validation, and [`stack_search`](@ref) against KBMOD on the four fields of
+  the stacking validation. `link_nights` linked more objects whole (54 of 54
+  against 46) and made no wrong linkage among false tracklets where
+  HelioLinC made 7 on 3 nights or more; HelioLinC was 30–135 times faster.
+  KBMOD found 74 of 320 synthetic asteroids where `stack_search` found 47,
+  more in every half magnitude to V 23.5, but returned 10,723 other results
+  against 8 and took 52 hours on the CPU against 102 s.
 - [Validation: other telescopes](validation/telescopes.md): 15 public sets of
   ZTF, Las Cumbres Observatory and DECam searched with the defaults, 100
   synthetic asteroids added to each. Half are found frame by frame 0.62–0.94

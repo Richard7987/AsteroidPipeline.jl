@@ -85,6 +85,7 @@ makedocs(;
             "Raw frames, reduced here" => "validation/calibration.md",
             "Sets kept aside" => "validation/holdout.md",
             "Other telescopes" => "validation/telescopes.md",
+            "Other tools on the same data" => "validation/comparison.md",
         ],
         "Reference" => [
             "Image sets and reports" => "reference/sets.md",
