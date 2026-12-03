@@ -18,8 +18,11 @@ the 11, by a median 0.1 mag at their 5σ limit. Run a third time once the
 synthetic asteroids were drawn as wide as the stars and as bright as their
 magnitude: 381 of 381 kept by the dipole test, the catalogued ones the same,
 and half found at V 21.17 frame by frame and 21.27 with stacking, against
-21.34 and 21.56 on the 11, neither met. The next campaign's sets are the
-clean test.
+21.34 and 21.56 on the 11, neither met. Stacking with a frame left out,
+chosen on the 11, found 277 synthetic asteroids here against 220 without
+it and no fewer on any set, but 9 other tracklets against at most 6.2
+declared, 4 of the 5 new ones catalogued asteroids. The next campaign's
+sets are the clean test.
 
 ## 1. The sets
 
@@ -230,3 +233,40 @@ the second run; SkyBoT failed during this one, and JPL's list was used
 instead. The range injected starts too faint for these frames now: frame
 by frame, fewer than half are found in its brightest bin on four sets, and
 none fainter than V 21.75 on any.
+
+## 8. A frame left out in stacking
+
+[`stack_search`](@ref)'s `masked_frame` was chosen on the 11 sets ([How
+faint](faint.md#Seventh-run:-a-frame-left-out)), after the third run here,
+and measured on these 12 in `examples/stack_holdout.jl`, declared before
+running: with the third run's injection, each set's stacked-search inputs
+from [`analyze_set`](@ref) were searched with `masked_frame` off and on.
+Expected, from the 11 sets (216 found and 22 other tracklets off, 252 and
+27 on): synthetic asteroids found at least 1.08 times as many with it;
+other tracklets no more than 1.3 times as many plus 1; no set finding
+fewer.
+
+| Set | Synthetic found, off | on | Other tracklets, off | on |
+|:--|--:|--:|--:|--:|
+| `XY02_p00` | 17 | 17 | 0 | 1 |
+| `XY04_p01` | 17 | 29 | 1 | 1 |
+| `XY04_p10` | 9 | 9 | 0 | 0 |
+| `XY04_p11` | 11 | 18 | 0 | 2 |
+| `XY05_p00` | 24 | 28 | 2 | 2 |
+| `XY05_p01` | 22 | 23 | 0 | 0 |
+| `XY55_p00` | 24 | 30 | 0 | 0 |
+| `XY55_p01` | 25 | 32 | 0 | 2 |
+| `XY55_p10` | 16 | 23 | 0 | 0 |
+| `XY55_p11` | 20 | 27 | 1 | 1 |
+| `XY75_p01` | 13 | 17 | 0 | 0 |
+| `XY75_p10` | 22 | 24 | 0 | 0 |
+| **All** | **220** | **277** | **4** | **9** |
+
+Found 1.26 times as many: met. No set fewer: met. Other tracklets 9,
+against at most 6.2: not met. The other tracklets counted were all those
+not injected, catalogued asteroids among them, where the 11 sets' count
+had been meant for those neither injected nor catalogued; the criterion is
+kept as declared. Checked after the run against MPCORB, 4 of the 5 found
+only with it lie 5–14″ from a catalogued asteroid ((645183) 2007 FM17,
+(273964) 2007 KS7, (159277) 2006 AL5, (358887) 2008 GB28); the fifth, on
+`XY04_p11`, has none within 3′.

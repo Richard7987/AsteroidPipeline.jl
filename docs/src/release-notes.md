@@ -41,6 +41,14 @@ from the version picker at the top right.
   loses the faintest). [Fainter objects by
   stacking](validation/stacking.md) and [Other tools on the same
   data](validation/comparison.md) were not run again.
+- [`stack_search`](@ref) scores a track near a masked pixel or the edge in
+  one frame, of 4 or more, on its other frames and leaves that frame out of
+  the tracklet, against a threshold measured on scrambled tracks of that
+  kind (`masked_frame`, on by default). On the 11 campaign sets half are
+  found with stacking at V 21.75, 302 of 1,100, with 4 stacked tracklets
+  neither injected nor catalogued. On the [sets kept
+  aside](validation/holdout.md) it found 277 synthetic asteroids against 220,
+  and 9 other tracklets against 4, more than the 6.2 declared.
 - [`link_candidates`](@ref) drops the tracklets that share two points with a
   longer one by looking only at those that share a point, with the same
   tracklets kept. On 60,000 tracklets this takes 0.19 s, where the earlier

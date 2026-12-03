@@ -1,6 +1,7 @@
 """
     stack_search(images, wcss, epochs; masks=nothing, max_rate=100.0,
-                 peak_threshold=3.0, min_score=7.0, max_negative=Inf) -> (tracklets, threshold)
+                 peak_threshold=3.0, min_score=7.0, max_negative=Inf,
+                 masked_frame=true) -> (tracklets, threshold)
 
 Find moving objects too faint to be detected in each frame on its own, by
 adding their light along trial motions. `images` are a same-field sequence
@@ -30,9 +31,13 @@ instead of false candidates.
 
 The artifacts [`run_pipeline`](@ref) drops are dropped here too: peaks that
 recur on one detector pixel ([`_drop_detector_fixed`](@ref)) are masked
-before the search, and a track within the filter's reach of a masked pixel
-(3σ of the PSF, where its values would draw on the mask) or over a bright
-star's light ([`_drop_on_bright_background`](@ref)) is left out.
+before the search, and a track over a bright star's light
+([`_drop_on_bright_background`](@ref)) is left out. A frame where the track
+comes within the filter's reach of a masked pixel or the edge (3σ of the
+PSF, where its values would draw on the mask) is left out of the score and
+the tracklet, if there are 4 frames or more, it is the only one and
+`masked_frame` is on; otherwise the track is left out. Such tracks are held
+to a threshold of their own, measured as above on tracks of their kind.
 So is one whose light, within 4 FWHM, is drawn out into a line (axis ratio
 above 1.7 in most frames): a bright star's diffraction spike.
 With `max_negative`, so is one with a pixel that many σ below zero within
@@ -44,7 +49,8 @@ the filtered images) and the threshold used.
 """
 function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, epochs::AbstractVector{<:Real};
                       masks=nothing, max_rate::Real=100.0,
-                      peak_threshold::Real=3.0, min_score::Real=7.0, max_negative::Real=Inf)
+                      peak_threshold::Real=3.0, min_score::Real=7.0, max_negative::Real=Inf,
+                      masked_frame::Bool=true)
     n = length(images)
     masks === nothing && (masks = [falses(size(img)) for img in images])
     differences, dmasks = stack_difference(images, wcss; masks)
@@ -63,31 +69,33 @@ function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, ep
     # end-to-end displacement over the sequence, pixels
     dmin = 2fwhm
     dmax = max_rate * span * 24 / scale
-    clear(c, order) = _clear_of_masks(c, order, dmasks, offsets, τ, ceil(Int, 3fwhm / (2sqrt(2log(2)))))
+    reach = ceil(Int, 3fwhm / (2sqrt(2log(2))))
 
     kept_from = min_score / 1.1
-    best = 0.0
+    # tracks with a frame left out are measured against their own kind's noise
+    best = [0.0, 0.0]
     for order in _scrambled_orders(n)
-        found = _pair_search(maps[order], dmasks[order], offsets[order], τ, dmin, dmax, peak_threshold, kept_from)
-        for c in found
-            c.score > best && clear(c, order) && (best = c.score)
+        for c in _pair_search(maps[order], dmasks[order], offsets[order], τ, dmin, dmax, peak_threshold, kept_from, reach, masked_frame)
+            best[1 + (c.skip > 0)] = max(best[1 + (c.skip > 0)], c.score)
         end
     end
-    threshold = max(min_score, 1.1best)
+    thresholds = max.(min_score, 1.1best)
+    threshold = thresholds[1]
 
     order = collect(1:n)
     r = round(Int, 4fwhm)
-    above = filter(c -> c.score >= threshold && clear(c, order),
-                   _pair_search(maps, dmasks, offsets, τ, dmin, dmax, peak_threshold, kept_from))
+    above = filter(c -> c.score >= thresholds[1 + (c.skip > 0)],
+                   _pair_search(maps, dmasks, offsets, τ, dmin, dmax, peak_threshold, kept_from, reach, masked_frame))
+    frames(c) = filter(!=(c.skip), 1:n)
     shared(a, b) = any(k -> hypot((_track_pixel(a, k, offsets, τ) .- _track_pixel(b, k, offsets, τ))...) <= fwhm, 1:n)
     tracks = filter(above) do c
         !any(b -> b !== c && shared(c, b), above) &&
-            !any(k -> _on_bright_light(images[k], masks[k], _track_pixel(c, k, offsets, τ)), 1:n) &&
-            !any(k -> _negative_beside(differences[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., max_negative), 1:n) &&
-            median(_elongation(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., r) for k in 1:n) <= 1.7
+            !any(k -> _on_bright_light(images[k], masks[k], _track_pixel(c, k, offsets, τ)), frames(c)) &&
+            !any(k -> _negative_beside(differences[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., max_negative), frames(c)) &&
+            median(_elongation(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., r) for k in frames(c)) <= 1.7
     end
     tracklets = map(tracks) do c
-        map(1:n) do k
+        map(frames(c)) do k
             x, y = _refined_peak(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)...)
             (frame=k, x=x, y=y)
         end
@@ -175,13 +183,14 @@ _track_pixel(c, k, offsets, τ) =
     (round(Int, c.x + c.dx * τ[k]) + offsets[k][1], round(Int, c.y + c.dy * τ[k]) + offsets[k][2])
 
 # Tracks from each pair of peaks in the first and last frame, `dmin` to
-# `dmax` pixels apart, scored in every frame; those scoring at least `kept_from`,
-# one per position, the best.
-function _pair_search(maps, masks, offsets, τ, dmin, dmax, threshold, kept_from)
+# `dmax` pixels apart, scored in every frame clear of masks by `reach` (with
+# `masked_frame`, all but one: `skip`); those scoring at least `kept_from`, one
+# per position and kind, the best.
+function _pair_search(maps, masks, offsets, τ, dmin, dmax, threshold, kept_from, reach, masked_frame)
     n = length(maps)
     first_peaks = [(x - offsets[1][1], y - offsets[1][2]) for (x, y) in _local_peaks(maps[1], masks[1], threshold)]
     last_peaks = [(x - offsets[n][1], y - offsets[n][2]) for (x, y) in _local_peaks(maps[n], masks[n], threshold)]
-    T = @NamedTuple{x::Float64, y::Float64, dx::Float64, dy::Float64, score::Float64}
+    T = @NamedTuple{x::Float64, y::Float64, dx::Float64, dy::Float64, score::Float64, skip::Int}
     chunks = Iterators.partition(first_peaks, max(1, cld(length(first_peaks), 4Threads.nthreads())))
     tasks = map(chunks) do chunk
         Threads.@spawn begin
@@ -190,12 +199,19 @@ function _pair_search(maps, masks, offsets, τ, dmin, dmax, threshold, kept_from
             for p in chunk, q in last_peaks
                 dx, dy = (q[1] - p[1]) / (τ[n] - τ[1]), (q[2] - p[2]) / (τ[n] - τ[1])
                 dmin <= hypot(dx, dy) <= dmax || continue
-                c = (x=p[1] - dx * τ[1], y=p[2] - dy * τ[1], dx=dx, dy=dy, score=0.0)
+                c = (x=p[1] - dx * τ[1], y=p[2] - dy * τ[1], dx=dx, dy=dy, score=0.0, skip=0)
+                skip, clear = 0, true
                 for k in 1:n
-                    values[k] = _best_near(maps[k], masks[k], _track_pixel(c, k, offsets, τ)...)
+                    x, y = _track_pixel(c, k, offsets, τ)
+                    values[k] = _best_near(maps[k], masks[k], x, y)
+                    _clear_at(masks[k], x, y, reach) && continue
+                    clear = masked_frame && skip == 0 && n > 3
+                    clear || break
+                    skip = k
                 end
-                score = minimum(values) * sqrt(n)
-                score >= kept_from && push!(out, merge(c, (score=Float64(score),)))
+                clear || continue
+                score = minimum(values[k] for k in 1:n if k != skip) * sqrt(n - (skip > 0))
+                score >= kept_from && push!(out, merge(c, (score=Float64(score), skip=skip)))
             end
             out
         end
@@ -205,7 +221,7 @@ function _pair_search(maps, masks, offsets, τ, dmin, dmax, threshold, kept_from
     cells = Dict{Tuple{Int,Int},Vector{Int}}()
     for c in found
         cell = (floor(Int, c.x / 4), floor(Int, c.y / 4))
-        near = any(hypot(kept[i].x - c.x, kept[i].y - c.y) <= 3
+        near = any(hypot(kept[i].x - c.x, kept[i].y - c.y) <= 3 && (kept[i].skip > 0) == (c.skip > 0)
                    for di in -1:1, dj in -1:1 for i in get(cells, (cell[1] + di, cell[2] + dj), Int[]))
         near && continue
         push!(kept, c)
@@ -214,16 +230,11 @@ function _pair_search(maps, masks, offsets, τ, dmin, dmax, threshold, kept_from
     return kept
 end
 
-# No masked pixel within `r` of the track in any frame, nor the image's edge.
-function _clear_of_masks(c, order, masks, offsets, τ, r)
-    for (k, f) in enumerate(order)
-        x = round(Int, c.x + c.dx * τ[k]) + offsets[f][1]
-        y = round(Int, c.y + c.dy * τ[k]) + offsets[f][2]
-        n1, n2 = size(masks[f])
-        (1 + r <= x <= n2 - r && 1 + r <= y <= n1 - r) || return false
-        any(@view masks[f][y-r:y+r, x-r:x+r]) && return false
-    end
-    return true
+# No masked pixel within `r` of (x, y), nor the image's edge.
+function _clear_at(mask, x, y, r)
+    n1, n2 = size(mask)
+    (1 + r <= x <= n2 - r && 1 + r <= y <= n1 - r) || return false
+    return !any(@view mask[y-r:y+r, x-r:x+r])
 end
 
 # Axis ratio of the positive light within `r` of (x, y), from its second

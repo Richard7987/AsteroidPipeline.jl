@@ -58,7 +58,7 @@ const PUBLISHED = [
     ("stacking", "synthetic asteroids V 21–24 found frame by frame", 77, 320),
     ("stacking", "the same, with stacking", 94, 320),
     ("faint", "synthetic asteroids V 22.0–22.5 found frame by frame", 11, 242),
-    ("faint", "the same, with stacking", 35, 242),
+    ("faint", "the same, with stacking", 38, 242),
     ("variable-star", "confirmed variable stars found", 3, 3),
     ("orbits", "predictions 30 days ahead within 2σ", 39, 40),
     ("linking", "objects on 3 nights or more linked whole, none wrong", 47, 47),
@@ -78,7 +78,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
     for (page, what, k, n) in PUBLISHED
         @printf("%-14s %-62s %s\n", page, what, interval(k, n))
     end
-    faint = joinpath(@__DIR__, "..", "data", "real", "faint_completeness6")
+    faint = joinpath(@__DIR__, "..", "data", "real", "faint_completeness7")
     sets = filter(r -> !haskey(r, :failed) && r.reliable,
                   [deserialize(joinpath(faint, f)) for f in sort(readdir(faint)) if endswith(f, ".jls")])
     for (label, field) in (("frame by frame", :frame), ("with stacking", :stacked))
