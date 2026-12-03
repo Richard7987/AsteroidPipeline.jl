@@ -18,8 +18,9 @@ must show the object, which keeps one frame's artifact from making a
 detection. On Pan-STARRS1 sets with injected asteroids it raised those
 recovered from 77 to 94, all added at V 21.6-23.0.
 
-Several tracks through one spot are dropped, all of them: a point source
-makes one, a patch of extended light many.
+Several tracks above the threshold through one spot are dropped, all of
+them, before any other test: a point source makes one, a patch of extended
+light many.
 
 What noise can reach is measured on the same frames: the search is repeated
 with the frames out of time order, where nothing real lines up, and the
@@ -29,8 +30,9 @@ instead of false candidates.
 
 The artifacts [`run_pipeline`](@ref) drops are dropped here too: peaks that
 recur on one detector pixel ([`_drop_detector_fixed`](@ref)) are masked
-before the search, and a track passing within 3 FWHM of a masked pixel, or
-over a bright star's light ([`_drop_on_bright_background`](@ref)), is left out.
+before the search, and a track within the filter's reach of a masked pixel
+(3σ of the PSF, where its values would draw on the mask) or over a bright
+star's light ([`_drop_on_bright_background`](@ref)) is left out.
 So is one whose light, within 4 FWHM, is drawn out into a line (axis ratio
 above 1.7 in most frames): a bright star's diffraction spike.
 With `max_negative`, so is one with a pixel that many σ below zero within
@@ -61,7 +63,7 @@ function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, ep
     # end-to-end displacement over the sequence, pixels
     dmin = 2fwhm
     dmax = max_rate * span * 24 / scale
-    clear(c, order) = _clear_of_masks(c, order, dmasks, offsets, τ, ceil(Int, 3fwhm))
+    clear(c, order) = _clear_of_masks(c, order, dmasks, offsets, τ, ceil(Int, 3fwhm / (2sqrt(2log(2)))))
 
     kept_from = min_score / 1.1
     best = 0.0
@@ -75,14 +77,15 @@ function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, ep
 
     order = collect(1:n)
     r = round(Int, 4fwhm)
-    tracks = filter(_pair_search(maps, dmasks, offsets, τ, dmin, dmax, peak_threshold, kept_from)) do c
-        c.score >= threshold && clear(c, order) &&
+    above = filter(c -> c.score >= threshold && clear(c, order),
+                   _pair_search(maps, dmasks, offsets, τ, dmin, dmax, peak_threshold, kept_from))
+    shared(a, b) = any(k -> hypot((_track_pixel(a, k, offsets, τ) .- _track_pixel(b, k, offsets, τ))...) <= fwhm, 1:n)
+    tracks = filter(above) do c
+        !any(b -> b !== c && shared(c, b), above) &&
             !any(k -> _on_bright_light(images[k], masks[k], _track_pixel(c, k, offsets, τ)), 1:n) &&
             !any(k -> _negative_beside(differences[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., max_negative), 1:n) &&
             median(_elongation(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., r) for k in 1:n) <= 1.7
     end
-    shared(a, b) = any(k -> hypot((_track_pixel(a, k, offsets, τ) .- _track_pixel(b, k, offsets, τ))...) <= fwhm, 1:n)
-    tracks = [a for a in tracks if !any(b -> b !== a && shared(a, b), tracks)]
     tracklets = map(tracks) do c
         map(1:n) do k
             x, y = _refined_peak(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)...)

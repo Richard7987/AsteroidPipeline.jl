@@ -4,13 +4,16 @@
 
 On 11 Pan-STARRS1 sets of IASC campaigns, with 100 synthetic asteroids
 injected into each (V 21.0–23.5), [`analyze_set`](@ref) found half of them
-down to V 21.34 frame by frame and V 21.56 with stacking (95% intervals
-V 21.14–21.64 and 21.26–21.88, resampling whole sets). Between V 22.0 and
-22.5, stacking found 32 of 242 where the frame-by-frame search found 11;
-fainter than V 22.5, 1 and 0 of 423. Pan-STARRS's own pipeline reaches
-about V 22 and IASC's searchers find objects 0.30 mag fainter on average
+down to V 21.34 frame by frame and V 21.65 with stacking (95% intervals
+V 21.14–21.64 and 21.37–21.94, resampling whole sets). Between V 22.0 and
+22.5, stacking found 35 of 242 where the frame-by-frame search found 11;
+fainter than V 22.5, none of 423. Stacking lost most where it kept a track
+3 FWHM clear of masked pixels, which left a third of some fields
+unsearched; keeping clear by the filter's reach instead moved half
+found from V 21.56 to 21.65 (sixth run, below). Pan-STARRS's own pipeline
+reaches about V 22 and IASC's searchers find objects 0.30 mag fainter on average
 (Miller et al. 2024): on these sets the pipeline stops short of the range
-where they work. These are from a fourth run, after the FWHM, which sets
+where they work. The frame-by-frame figures are from a fourth run, after the FWHM, which sets
 the synthetic asteroids' width, was found held to about 4.5 px where the
 stars are up to 6 px wide, and the synthetic asteroids drawn fainter than
 their magnitude on wide frames. The third run, with asteroids sharper than
@@ -191,6 +194,93 @@ fault made 0.06–0.07 (the run before this one), and the rest is the
 synthetic asteroids now as wide as the stars: the earlier runs measured
 the depth for objects sharper than these frames show any.
 
+### Where stacking loses them
+
+`examples/stack_loss_budget.jl`, declared before running, follows each
+synthetic asteroid of the fourth run through [`stack_search`](@ref)'s steps,
+each counted among those that passed the one before:
+
+| Step | All, 1,100 | Not found frame by frame, 915 |
+|:--|:--|:--|
+| on every frame | 1,100 | — |
+| motion within what is searched | 1,099 | — |
+| track clear of masked pixels by 3 FWHM | 403 | 314 |
+| a 3σ peak on it in the first frame | 295 | 206 |
+| and in the last | 261 | 172 |
+| score along its track at the threshold | 166 | 80 |
+| found | 156 | 74 |
+
+The clearance came first and left out 696, at every magnitude. On four sets
+it left 28–43% of the field unsearched, mostly near the input's blank pixels
+(the gaps between the detector's cells, 11–12% of each frame's pixels).
+Seeding from 3σ peaks in the first and last frames came next. Had every
+start and motion been searched, the same score would have reached the
+threshold for 173.
+
+### Fifth and sixth runs: the clearance and shared spots
+
+A track's values draw on a masked pixel only within the matched filter's
+reach, 3σ of the PSF (1.27 FWHM), not 3 FWHM. With that clearance, declared
+before running (expected: half found with stacking at least 0.1 mag fainter
+than V 21.56, and no more than 4 stacked tracklets not injected), half were
+found at V 21.65 with stacking, 286 in all against 262. Neither was met:
+0.09 mag, and 7 not injected. The frame-by-frame search did not change.
+
+Checked after that run: the 3 new tracklets not injected were 2020 HW140,
+a catalogued asteroid; one on `XY45_p01` at V 21.75, moving as the field's
+catalogued asteroids do (33″/h against 39″/h, 14° apart), its points
+0.10″ off a straight line; and one on `XY25_p10` at V 22.58, 0.38″ off,
+ending on a patch of extended light beside a masked star where four tracks
+above the threshold met. [`stack_search`](@ref) dropped tracks through one
+spot only among those its other tests had kept: three fell to the dipole
+and elongation tests, and the fourth was kept. It now applies that rule
+first, among all tracks above the threshold.
+
+Run again, declared before running: half found with stacking at V 21.60 or
+fainter, and no more than 2 stacked tracklets neither injected nor
+catalogued. The 2 was meant as the fifth run's count less the one on
+`XY25_p10`, but that count is 3 (4 less 1): the declared number was a slip
+of arithmetic, made before the run, and is kept as declared.
+
+| V | Injected | Frame by frame | With stacking |
+|:--|:--|:--|:--|
+| 21.00–21.25 | 114 | 73 (64%) | 85 (75%) |
+| 21.25–21.50 | 105 | 50 (48%) | 69 (66%) |
+| 21.50–21.75 | 105 | 29 (28%) | 54 (51%) |
+| 21.75–22.00 | 111 | 22 (20%) | 43 (39%) |
+| 22.00–22.25 | 128 | 9 (7%) | 28 (22%) |
+| 22.25–22.50 | 114 | 2 (2%) | 7 (6%) |
+| 22.50–23.50 | 423 | 0 | 0 |
+| **50% found at** | | **V 21.34** | **V 21.65** |
+| 95% interval, sets resampled | | V 21.14–21.64 | V 21.37–21.94 |
+
+Half found at V 21.65: met. Stacked tracklets neither injected nor
+catalogued: 3, met against the count meant and not against the 2 declared.
+The synthetic asteroids found are the fifth run's, and the tracklet on
+`XY25_p10` is gone. The other 3 are on `XY45_p01`, `XY45_p10` and
+`XY72_p01`. The second run had one each on the first two sets, and
+stacking finds candidates there without injections ([Fainter objects by
+stacking](stacking.md)); whether they are the same was not checked.
+
+| Set | 5σ limit | 50% frame by frame | 50% with stacking | Stacked, not injected | Of those, not catalogued |
+|:--|:--|:--|:--|:--|:--|
+| `XY15_p01` | 21.72 | — | 21.70 | 2 | 0 |
+| `XY25_p10` | 23.01 | 22.10 | 22.10 | 0 | 0 |
+| `XY26_p01` | 22.84 | 21.97 | 22.12 | 0 | 0 |
+| `XY42_p11` | 22.55 | 21.31 | 21.58 | 0 | 0 |
+| `XY45_p01` | 22.02 | — | 21.41 | 1 | 1 |
+| `XY45_p10` | 22.00 | — | 21.23 | 1 | 1 |
+| `XY45_p11` | 21.88 | — | 21.18 | 0 | 0 |
+| `XY54_p10` | 22.65 | 21.70 | 21.98 | 0 | 0 |
+| `XY72_p01` | 22.38 | 21.47 | 21.70 | 1 | 1 |
+| `XY72_p11` | 22.34 | 21.38 | 21.51 | 1 | 0 |
+| `XY73_p01` | 22.42 | 21.33 | 21.42 | 0 | 0 |
+
+The most gained were 0.19 mag on `XY54_p10` and 0.14 on `XY72_p01`, two
+of the four sets where the old clearance left 39–43% of the field out; on
+another, `XY45_p11`, nothing changed. `XY42_p11` lost 0.15, which was not
+looked into.
+
 ## 4. Discussion
 
 **Against IASC.** Miller et al. (2024) give Pan-STARRS's pipeline a limit of
@@ -198,18 +288,21 @@ about V 22, from 3 detections in 4 exposures, and find the objects IASC's
 searchers report 0.30 ± 0.07 mag fainter on average than those it reports.
 Neither is a measured completeness, so the comparison is loose; but here no
 set reaches 50% at V 22.2, and between V 22.0 and 22.5 the pipeline finds
-about one in eight with stacking. The direct case is NHU0002, at V≈22.3: found on its set,
+about one in seven with stacking. The direct case is NHU0002, at V≈22.3: found on its set,
 and not in the MPC's Isolated Tracklet File ([Already reported](itf.md)).
 
-**Stacking.** It moves the 50% point by 0.22 mag on all sets together, from 0
-on `XY25_p10` to 0.42 on `XY42_p11`, and finds 8 at V 22.25–22.5 where the
-frame-by-frame search finds 2. Past V 22.5 it finds 1 of 423, though the
-5σ limits of four sets are fainter than that. (In the third run, 0.12 mag
-and 18 of 446.)
+**Stacking.** In the sixth run it moves the 50% point by 0.31 mag on all sets
+together, from 0 on `XY25_p10` to 0.28 on `XY54_p10`, and finds 7 at
+V 22.25–22.5 where the frame-by-frame search finds 2. Past V 22.5 it finds
+none of 423, though the 5σ limits of four sets are fainter than that. (In
+the fourth run, 0.22 mag and 1 of 423; in the third, 0.12 mag and 18 of
+446.)
 
-**The 5σ limit is not the depth.** The 50% point with stacking is 0.70–0.97
-mag brighter than the limit [`analyze_set`](@ref) reports, 0.83 on the
-median (0.63–0.90 and 0.81 in the third run): that limit is a single source's in one frame, and a tracklet
+**The 5σ limit is not the depth.** The 50% point with stacking is 0.61–1.00
+mag brighter than the limit [`analyze_set`](@ref) reports, 0.75 on the
+median, on the sixth run's sets but `XY15_p01`, whose 50% point is at the
+bright end of the range injected (0.70–0.97 and 0.83 in the fourth run,
+0.63–0.90 and 0.81 in the third): that limit is a single source's in one frame, and a tracklet
 needs the object in several.
 
 **Against the earlier test.** The injection test on the
@@ -221,7 +314,9 @@ looked into.
 
 **What it does not cover.** Injected asteroids move in straight lines with a
 constant brightness; real ones may not. Only Pan-STARRS1, only
-sets of four frames. Why stacking stops near V 22.5 was not measured. The
+sets of four frames. Past the clearance, stacking loses the faintest to
+its seeds, 3σ peaks in the first and last frames ([Where stacking loses
+them](#Where-stacking-loses-them)): seeding from other frames was not tried. The
 range injected starts too faint for these frames now: on four sets fewer
 than half are found in its brightest bin.
 
@@ -232,7 +327,7 @@ julia --project=. examples/faint_completeness.jl
 ```
 
 It reads the sets from `data/real/iasc` and keeps each set's result in
-`data/real/faint_completeness4` (the earlier runs' in `data/real/faint_completeness`, `faint_completeness2` and `faint_completeness3`); a second run only prints the tables.
+`data/real/faint_completeness6` (the earlier runs' in `data/real/faint_completeness` to `faint_completeness5`); `examples/stack_loss_budget.jl` keeps its measurements in `data/real/stack_loss_budget`; a second run only prints the tables.
 
 ## References
 

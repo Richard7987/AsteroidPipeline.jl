@@ -30,6 +30,17 @@ from the version picker at the top right.
 
 **Changed**
 
+- [`stack_search`](@ref) leaves out a track within its matched filter's
+  reach of a masked pixel (3σ of the PSF, 1.27 FWHM) instead of within
+  3 FWHM, which on some Pan-STARRS1 sets left a third of the field
+  unsearched, and drops tracks through one spot among all those above the
+  threshold, before its other tests. On the 11 campaign sets half the
+  synthetic asteroids are found with stacking at V 21.65 instead of 21.56,
+  286 of 1,100 instead of 262; the stacked tracklets neither injected nor
+  catalogued are 3 ([How faint](validation/faint.md), which also measures where stacking
+  loses the faintest). [Fainter objects by
+  stacking](validation/stacking.md) and [Other tools on the same
+  data](validation/comparison.md) were not run again.
 - [`link_candidates`](@ref) drops the tracklets that share two points with a
   longer one by looking only at those that share a point, with the same
   tracklets kept. On 60,000 tracklets this takes 0.19 s, where the earlier
