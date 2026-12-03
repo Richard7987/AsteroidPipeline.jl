@@ -21,8 +21,11 @@ and half found at V 21.17 frame by frame and 21.27 with stacking, against
 21.34 and 21.56 on the 11, neither met. Stacking with a frame left out,
 chosen on the 11, found 277 synthetic asteroids here against 220 without
 it and no fewer on any set, but 9 other tracklets against at most 6.2
-declared, 4 of the 5 new ones catalogued asteroids. The next campaign's
-sets are the clean test.
+declared, 4 of the 5 new ones catalogued asteroids. Its threshold measured
+on the scrambled tracks its tests keep found 326 against 277, 1.18 times
+as many where 1.2 was declared and the 11 sets gave 1.40, with no set
+fewer and 13 other tracklets against 12 declared, at most 7 not
+catalogued. The next campaign's sets are the clean test.
 
 ## 1. The sets
 
@@ -270,3 +273,37 @@ kept as declared. Checked after the run against MPCORB, 4 of the 5 found
 only with it lie 5–14″ from a catalogued asteroid ((645183) 2007 FM17,
 (273964) 2007 KS7, (159277) 2006 AL5, (358887) 2008 GB28); the fifth, on
 `XY04_p11`, has none within 3′.
+
+## 9. The threshold from what the tests keep
+
+[`stack_search`](@ref)'s threshold came next to be measured on the
+scrambled tracks its tests keep ([How
+faint](faint.md#Eighth-run:-the-threshold-from-what-the-tests-keep)),
+chosen on the 11 sets: 252 found and 27 other tracklets before, 354 and 31
+after, 1.40 times as many found. Run again on these 12 sets as in section 8,
+declared before running, against that run's figures with `masked_frame`
+(277 found, 9 other): found at least 1.2 times as many; other tracklets no
+more than 12, and those not catalogued no more than 12 (matched to MPCORB
+as [`analyze_set`](@ref) matches its own: 15″, in 3 frames or more); no
+set finding fewer.
+
+| Set | Synthetic found, then | now | Other tracklets, then | now | Of those now, not catalogued |
+|:--|--:|--:|--:|--:|--:|
+| `XY02_p00` | 17 | 30 | 1 | 3 | 2 |
+| `XY04_p01` | 29 | 30 | 1 | 1 | 1 |
+| `XY04_p10` | 9 | 14 | 0 | 0 | 0 |
+| `XY04_p11` | 18 | 21 | 2 | 2 | 1 |
+| `XY05_p00` | 28 | 28 | 2 | 2 | 1 |
+| `XY05_p01` | 23 | 32 | 0 | 1 | 1 |
+| `XY55_p00` | 30 | 30 | 0 | 0 | 0 |
+| `XY55_p01` | 32 | 33 | 2 | 2 | 0 |
+| `XY55_p10` | 23 | 37 | 0 | 1 | 0 |
+| `XY55_p11` | 27 | 29 | 1 | 1 | 1 |
+| `XY75_p01` | 17 | 18 | 0 | 0 | 0 |
+| `XY75_p10` | 24 | 24 | 0 | 0 | 0 |
+| **All** | **277** | **326** | **9** | **13** | **7** |
+
+Found 1.18 times as many: not met. Other tracklets 13, against at most 12:
+not met; not catalogued 7: met. No set fewer: met. SkyBoT failed during
+the run, so a tracklet counts as catalogued only by MPCORB, and the 7 are
+at most. The gain is a third of the 11 sets' (18% against 40%).

@@ -33,7 +33,7 @@ images, or synthetic asteroids added to real images.
 |:--|:--|:--|
 | Are the positions right? | within 0.12–0.17″ of an independent reduction | Pan-STARRS1, 4 frames |
 | Are catalogued asteroids found? | 17 of the 30 predicted on the frames; of the 13 missed, 5 are in the one damaged set, 7 are fainter than V≈21, and one crosses a cell gap and a star; with the frames' astrometry fitted together, 28 identified on 20 sets (24 before) | 10, then 20 Pan-STARRS1 sets |
-| How faint? | ~82% found to V≈21.5, 21% at 22–22.5 frame by frame; with stacking, 94 of 320 injected at V 21–24 instead of 77; on 11 campaign sets, with the synthetic asteroids as wide as the stars, half found to V 21.3 frame by frame and V 21.75 with stacking (V 21.7 and 21.8 with them sharper), 16% at 22–22.5 with stacking | 180 + 320 + 1,100 injected asteroids |
+| How faint? | ~82% found to V≈21.5, 21% at 22–22.5 frame by frame; with stacking, 94 of 320 injected at V 21–24 instead of 77; on 11 campaign sets, with the synthetic asteroids as wide as the stars, half found to V 21.3 frame by frame and V 21.95 with stacking (V 21.7 and 21.8 with them sharper), 33% at 22–22.5 with stacking | 180 + 320 + 1,100 injected asteroids |
 | How many false candidates? | 31 tracklets to look at across the 9 good sets (5,548 for 6 at first, 98 before the dipole test); 12 not identified across 20 sets (150 before the frames were fitted together, 79 before the dipole test) | Pan-STARRS1 |
 | Are damaged sets recognised? | the one damaged set flagged; none of the other nine | Pan-STARRS1 |
 | Variable stars? | all 3 confirmed variables found; 0.6–2% of constant stars flagged | ZTF |
@@ -60,8 +60,8 @@ Most results are counts from a few dozen objects. Their 95% intervals
 | catalogued asteroids predicted on the frames, found ([Pan-STARRS1](pan-starrs1.md)) | 17 of 30 | 39–73% |
 | synthetic asteroids V 18–21.5 found ([Pan-STARRS1](pan-starrs1.md)) | 96 of 117 | 74–88% |
 | synthetic asteroids V 21–24 found, frame by frame and with stacking ([Stacking](stacking.md)) | 77 and 94 of 320 | 20–29% and 25–35% |
-| synthetic asteroids V 22.0–22.5 found, frame by frame and with stacking ([How faint](faint.md)) | 11 and 38 of 242 | 3–8% and 12–21% |
-| half the synthetic asteroids found, frame by frame and with stacking ([How faint](faint.md)) | V 21.34 and 21.75 | V 21.14–21.64 and 21.42–21.98 (sets resampled) |
+| synthetic asteroids V 22.0–22.5 found, frame by frame and with stacking ([How faint](faint.md)) | 11 and 79 of 242 | 3–8% and 27–39% |
+| half the synthetic asteroids found, frame by frame and with stacking ([How faint](faint.md)) | V 21.34 and 21.95 | V 21.14–21.64 and 21.78–22.17 (sets resampled) |
 | confirmed variable stars found ([A variable star](variable-star.md)) | 3 of 3 | 44–100% |
 | predictions 30 days ahead within 2σ ([Orbits](orbits.md)) | 39 of 40 | 87–100% |
 | objects on 3 nights or more linked whole, none wrong ([Linking](linking.md)) | 47 of 47 | 92–100% |
