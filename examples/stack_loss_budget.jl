@@ -41,6 +41,13 @@ Each set's measurements are cached in data/real/stack_loss_budget.
 Measured on stack_search as it was (2026-12-01): the clearance in stage 2 is
 3 FWHM, as there; stack_search now keeps 1.27 FWHM clear (faint.md, fifth
 and sixth runs), so stage 6 of a run without the cache counts what it finds now.
+
+Run again with stack_search as it is now (2026-12-02): stage 2 keeps the
+track 3 sigma of the PSF (1.27 FWHM) clear, as stack_search does, and each
+synthetic asteroid's values on every frame are kept for the score of B3's
+next step. Same sets, seeds and settings; a diagnostic, with nothing
+expected but that the stages after the clearance now lose more than they
+did. Cache data/real/stack_loss_budget2.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics, TypedTables, WCS
 const P = AsteroidPipeline
@@ -48,7 +55,7 @@ const P = AsteroidPipeline
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_loss_budget")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_loss_budget2")
 const EDGES = 21.0:0.25:23.5
 const CAPTURED = Ref{Any}(nothing)
 
@@ -99,14 +106,14 @@ function measure(k, name, orbits)
         at = [findfirst(p -> abs(p.epoch - e) < 1e-5, t) for e in epochs]
         base = (mag=rec_stack.mag[i], frame_found=rec_frame.recovered[i], stack_found=rec_stack.recovered[i])
         any(isnothing, at) && return merge(base, (on_frames=false, motion=false, clear=false, seed_first=false,
-                                                  seed_last=false, min_score=NaN, sum_score=NaN))
+                                                  seed_last=false, values=Float32[], min_score=NaN, sum_score=NaN))
         # true position on frame 1's grid, each frame
         grid = [world_to_pix(wcss[f], [t[at[f]].ra, t[at[f]].dec]) .- offsets[f] for f in 1:n]
         dx, dy = (grid[n] .- grid[1]) ./ (τ[n] - τ[1])
         track = (x=grid[1][1] - dx * τ[1], y=grid[1][2] - dy * τ[1], dx=dx, dy=dy, score=0.0)
         values = [P._best_near(maps[f], dmasks[f], P._track_pixel(track, f, offsets, τ)...) for f in 1:n]
         merge(base, (on_frames=true, motion=dmin <= hypot(dx, dy) <= dmax,
-                     clear=P._clear_of_masks(track, 1:n, dmasks, offsets, τ, ceil(Int, 3fwhm)),
+                     clear=all(f -> P._clear_at(dmasks[f], P._track_pixel(track, f, offsets, τ)..., ceil(Int, 3fwhm / (2sqrt(2log(2))))), 1:n), values=values,
                      seed_first=near_peak(first_peaks, grid[1]...), seed_last=near_peak(last_peaks, grid[n]...),
                      min_score=minimum(values) * sqrt(n), sum_score=sum(values) / sqrt(n)))
     end
