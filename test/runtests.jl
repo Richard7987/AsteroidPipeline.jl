@@ -259,6 +259,13 @@ end
         dipole[2][144, 85] -= 40.0
         @test isempty(stack_search(dipole, wcss, epochs; max_negative=6.0).tracklets)
 
+        # a masked patch beside it in one frame: that frame is left out, or the track
+        masks = [falses(ny, nx) for _ in 1:4]
+        masks[2][139:141, 89:91] .= true
+        partial = stack_search(images, wcss, epochs; masks)
+        @test partial.tracklets.frame == [1, 3, 4]
+        @test isempty(stack_search(images, wcss, epochs; masks, masked_frame=false).tracklets)
+
         # noise alone: nothing
         quiet = [100.0 .+ randn(rng, ny, nx) for _ in 1:4]
         @test isempty(stack_search(quiet, wcss, epochs).tracklets)
