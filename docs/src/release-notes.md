@@ -49,6 +49,14 @@ from the version picker at the top right.
   neither injected nor catalogued. On the [sets kept
   aside](validation/holdout.md) it found 277 synthetic asteroids against 220,
   and 9 other tracklets against 4, more than the 6.2 declared.
+- [`stack_search`](@ref)'s threshold is measured on the scrambled tracks
+  its tests for bright light, dipoles and elongation keep, not on all of
+  them. On the 11 campaign sets half are found with stacking at V 21.95
+  instead of 21.75, 388 of 1,100 instead of 302, with 5 stacked tracklets
+  neither injected nor catalogued. On the [sets kept
+  aside](validation/holdout.md) it found 326 synthetic asteroids against
+  277, less than the 1.2 times declared, and 13 other tracklets against
+  9, one more than declared.
 - [`link_candidates`](@ref) drops the tracklets that share two points with a
   longer one by looking only at those that share a point, with the same
   tracklets kept. On 60,000 tracklets this takes 0.19 s, where the earlier

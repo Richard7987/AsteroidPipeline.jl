@@ -106,6 +106,20 @@ measures the depth it gives. Same sets, seeds and settings. Expected: half
 found with stacking at V 21.70 or fainter, and no more than 8 stacked
 tracklets neither injected nor catalogued (3 before, plus the 5 more other
 tracklets on the saved inputs). Cache data/real/faint_completeness7.
+
+Result: V 21.75 (met); 4 neither injected nor catalogued (met).
+
+Run again (2026-12-03) after stack_search's threshold came to be measured
+on the scrambled tracks its tests (bright light, dipole, elongation) keep,
+not on all. Chosen on these 11 sets, from their saved inputs: 252
+synthetic asteroids found and 27 other tracklets before, 354 and 31 after;
+not a test of it (examples/stack_holdout.jl is). Same sets, seeds and
+settings. Expected: half found with stacking at V 21.90 or fainter, and no
+more than 8 stacked tracklets neither injected nor catalogued (4 before,
+plus the 4 more other tracklets on the saved inputs). Cache
+data/real/faint_completeness8.
+
+Result: V 21.95 (met); 5 neither injected nor catalogued (met).
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
@@ -114,7 +128,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
 const EDGES = 21.0:0.25:23.5
 
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness7")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness8")
 
 orbits = read_mpcorb(download_mpcorb())
 function measure(k, name)

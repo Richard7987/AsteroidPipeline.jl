@@ -31,6 +31,22 @@ Expected, met if all three hold:
 The other tracklets found only with it are listed, to be looked at after.
 
 Each set's counts are cached in data/real/stack_holdout.
+
+Run again (2026-12-03) after stack_search's threshold came to be measured
+on the scrambled tracks its tests (bright light, dipole, elongation) keep,
+not on all: chosen on the 11 sets' saved inputs, where stack_search found
+252 synthetic asteroids and 27 other tracklets before and 354 and 31 after.
+Same sets, injection and steps; cache data/real/stack_holdout2. The other
+tracklets are also matched to MPCORB as analyze_set matches its own (15″,
+in 3 frames or more). Expected, with `masked_frame` on, against the first
+run's 277 found and 9 other: met if all three hold:
+1. synthetic asteroids found at least 1.2 times as many (1.40 on the 11);
+2. other tracklets no more than 12 (1.3 times 9, plus 1), and those not
+   catalogued no more than 12, one per set;
+3. no set with fewer synthetic asteroids found than in the first run.
+
+Result: 326 found (1.18 times, not met); 13 other, 7 not catalogued (not
+met); no set fewer (met). SkyBoT failed during the run: MPCORB only.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, TypedTables
 const P = AsteroidPipeline
@@ -38,7 +54,8 @@ const P = AsteroidPipeline
 const SETS = ["XY02_p00", "XY04_p01", "XY04_p10", "XY04_p11", "XY05_p00", "XY05_p01",
               "XY55_p00", "XY55_p01", "XY55_p10", "XY55_p11", "XY75_p01", "XY75_p10"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "holdout")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_holdout")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_holdout2")
+const FIRST = joinpath(@__DIR__, "..", "data", "real", "stack_holdout")
 const CAPTURED = Ref{Any}(nothing)
 
 # analyze_set's stacked search, keeping what it is given instead of searching
@@ -66,7 +83,9 @@ function measure(k, name, orbits)
         real = Set(rec.tracklet[rec.recovered])
         others = [(ra=t.ra, dec=t.dec) for t in s.tracklets[unique(i -> s.tracklets.id[i], eachindex(s.tracklets.id))]
                   if !(t.id in real)]
-        (found=count(rec.recovered), others=others)
+        known = P._identify_tracklets(s.tracklets, orbits, "F51", min(3, length(c.paths)), String[])
+        unknown = length(setdiff(Set(s.tracklets.id), real, keys(known)))
+        (found=count(rec.recovered), others=others, unknown=unknown)
     end
     new = [o for o in counts[2].others if !any(p -> hypot((o.ra - p.ra) * cosd(o.dec), o.dec - p.dec) * 3600 < 5,
                                                 counts[1].others)]
@@ -74,7 +93,7 @@ function measure(k, name, orbits)
             length(counts[1].others), length(counts[2].others))
     flush(stdout)
     return (name=name, without=counts[1].found, with=counts[2].found, other_without=length(counts[1].others),
-            other_with=length(counts[2].others), new_others=new)
+            other_with=length(counts[2].others), unknown_with=counts[2].unknown, new_others=new)
 end
 
 mkpath(CACHE)
@@ -109,3 +128,18 @@ println("\nother tracklets found only with it (first point):")
 for r in kept, o in r.new_others
     @printf("%s  RA %.5f  Dec %.5f\n", r.name, o.ra, o.dec)
 end
+
+first = Dict(r.name => r for r in (deserialize(joinpath(FIRST, f)) for f in readdir(FIRST)) if !haskey(r, :failed))
+both = filter(r -> haskey(first, r.name), kept)
+g0, g1 = sum(first[r.name].with for r in both), sum(r.with for r in both)
+u1 = sum(r.unknown_with for r in both)
+println("\nagainst the first run, with masked_frame (", length(both), " sets)")
+for r in both
+    @printf("%-9s  found %3d then, %3d now | other %d then, %d now, %d not catalogued\n", r.name,
+            first[r.name].with, r.with, first[r.name].other_with, r.other_with, r.unknown_with)
+end
+@printf("1. found now/then %.2f (at least 1.2): %s\n", g1 / g0, g1 >= 1.2g0 ? "met" : "not met")
+@printf("2. other %d (at most 12), not catalogued %d (at most 12): %s\n", o1, u1,
+        o1 <= 12 && u1 <= 12 ? "met" : "not met")
+fewer = [r.name for r in both if r.with < first[r.name].with]
+println("3. sets with fewer found than then: ", isempty(fewer) ? "none, met" : join(fewer, ", ") * ", not met")
