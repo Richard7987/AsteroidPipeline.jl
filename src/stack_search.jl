@@ -25,7 +25,8 @@ light many.
 
 What noise can reach is measured on the same frames: the search is repeated
 with the frames out of time order, where nothing real lines up, and the
-threshold is 1.1 times the best score that reaches, at least `min_score`. On
+threshold is 1.1 times the best score that reaches among tracks the tests
+below would keep, at least `min_score`. On
 a field whose noise is not Gaussian, the threshold rises and little is found,
 instead of false candidates.
 
@@ -73,27 +74,26 @@ function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, ep
 
     kept_from = min_score / 1.1
     # tracks with a frame left out are measured against their own kind's noise
+    frames(c) = filter(!=(c.skip), 1:n)
+    r = round(Int, 4fwhm)
+    passes(c, o) = !any(k -> _on_bright_light(images[o[k]], masks[o[k]], _track_pixel(c, k, offsets[o], τ)), frames(c)) &&
+        !any(k -> _negative_beside(differences[o[k]], dmasks[o[k]], _track_pixel(c, k, offsets[o], τ)..., max_negative), frames(c)) &&
+        median(_elongation(maps[o[k]], dmasks[o[k]], _track_pixel(c, k, offsets[o], τ)..., r) for k in frames(c)) <= 1.7
     best = [0.0, 0.0]
     for order in _scrambled_orders(n)
-        for c in _pair_search(maps[order], dmasks[order], offsets[order], τ, dmin, dmax, peak_threshold, kept_from, reach, masked_frame)
-            best[1 + (c.skip > 0)] = max(best[1 + (c.skip > 0)], c.score)
+        for c in sort(_pair_search(maps[order], dmasks[order], offsets[order], τ, dmin, dmax, peak_threshold, kept_from, reach, masked_frame); by=c -> -c.score)
+            kind = 1 + (c.skip > 0)
+            c.score > best[kind] && passes(c, order) && (best[kind] = c.score)
         end
     end
     thresholds = max.(min_score, 1.1best)
     threshold = thresholds[1]
 
     order = collect(1:n)
-    r = round(Int, 4fwhm)
     above = filter(c -> c.score >= thresholds[1 + (c.skip > 0)],
                    _pair_search(maps, dmasks, offsets, τ, dmin, dmax, peak_threshold, kept_from, reach, masked_frame))
-    frames(c) = filter(!=(c.skip), 1:n)
     shared(a, b) = any(k -> hypot((_track_pixel(a, k, offsets, τ) .- _track_pixel(b, k, offsets, τ))...) <= fwhm, 1:n)
-    tracks = filter(above) do c
-        !any(b -> b !== c && shared(c, b), above) &&
-            !any(k -> _on_bright_light(images[k], masks[k], _track_pixel(c, k, offsets, τ)), frames(c)) &&
-            !any(k -> _negative_beside(differences[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., max_negative), frames(c)) &&
-            median(_elongation(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)..., r) for k in frames(c)) <= 1.7
-    end
+    tracks = filter(c -> !any(b -> b !== c && shared(c, b), above) && passes(c, order), above)
     tracklets = map(tracks) do c
         map(frames(c)) do k
             x, y = _refined_peak(maps[k], dmasks[k], _track_pixel(c, k, offsets, τ)...)
