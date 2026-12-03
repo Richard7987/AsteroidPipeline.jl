@@ -66,6 +66,32 @@ FWHM. Same sets, seeds and settings. Expected: the magnitude of 50% fainter
 than the third run's (V 21.28 frame by frame, 21.49 with stacking) and not
 fainter than the second's (21.72, 21.84). Cache
 data/real/faint_completeness4.
+
+Run again after stack_search came to leave out only the tracks within its
+matched filter's reach of a masked pixel (3 sigma of the PSF, 1.27 FWHM)
+instead of within 3 FWHM (2026-12-01). examples/stack_loss_budget.jl had
+found 696 of the 1,100 synthetic asteroids of the fourth run left out by
+that test, before any other, at every magnitude; on four sets it left
+28-43% of the field unsearched, mostly near the input's blank pixels (the
+gaps between the detector's cells). Same sets, seeds and settings; the
+frame-by-frame search is unchanged. Expected, the declared criteria: the
+magnitude of 50% with stacking at least 0.1 fainter than the fourth run's
+(V 21.56), and the stacked tracklets not injected no more than its 4.
+Cache data/real/faint_completeness5.
+
+Result: V 21.65 (+0.09) and 7 not injected: neither met. Checked after the
+run: of the 3 new, 2020 HW140 is catalogued, one on XY45_p01 moves as the
+field's catalogued asteroids do, and one on XY25_p10 (V 22.58, 0.38"
+scatter) ends on a patch of extended light beside a masked star, where four
+tracks above the threshold met. stack_search dropped tracks through one spot
+only among those its other tests had kept, so three fell to the dipole and
+elongation tests and the fourth was kept. Run again with the shared-spot
+rule applied first, among all tracks above the threshold (2026-12-02). Same
+sets, seeds and settings. Expected, declared before running: the magnitude
+of 50% with stacking not brighter than V 21.60, and the stacked tracklets
+neither injected nor catalogued (analyze_set's known) no more than 2, the
+count of such in the fifth run less the one on XY25_p10. Cache
+data/real/faint_completeness6.
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
@@ -74,7 +100,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
 const EDGES = 21.0:0.25:23.5
 
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness4")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness6")
 
 orbits = read_mpcorb(download_mpcorb())
 function measure(k, name)
@@ -88,9 +114,10 @@ function measure(k, name)
     frame = injection_recovery(r.candidates[findall(id -> !(id in r.stacked), r.candidates.id)], truth)
     real = Set(all_found.tracklet[all_found.recovered])
     extra = count(id -> !(id in real), r.stacked)
-    @printf("%s: %.0f s, limit V %.2f; recovered %d frame by frame, %d with stacking; stacked not injected: %d\n",
-            name, time() - t0, r.limiting_mag, count(frame.recovered), count(all_found.recovered), extra)
-    (name=name, mag=all_found.mag, frame=frame.recovered, stacked=all_found.recovered, extra=extra,
+    unknown = count(id -> !(id in real) && !haskey(r.known, id), r.stacked)
+    @printf("%s: %.0f s, limit V %.2f; recovered %d frame by frame, %d with stacking; stacked not injected: %d (not catalogued: %d)\n",
+            name, time() - t0, r.limiting_mag, count(frame.recovered), count(all_found.recovered), extra, unknown)
+    (name=name, mag=all_found.mag, frame=frame.recovered, stacked=all_found.recovered, extra=extra, unknown=unknown,
      limit=r.limiting_mag, reliable=r.reliable)
 end
 
@@ -133,7 +160,7 @@ for ((lo, n, k1), (_, _, k2)) in zip(fractions(mag, frame), fractions(mag, stack
     @printf("%.2f-%.2f   %8d  %7d (%3.0f%%)  %7d (%3.0f%%)\n", lo, lo + 0.25, n, k1, 100k1 / n, k2, 100k2 / n)
 end
 @printf("50%% recovered at V %.2f frame by frame, V %.2f with stacking\n", v50(mag, frame), v50(mag, stacked))
-println("\nset        limit  V50 frame  V50 stacking  stacked not injected")
+println("\nset        limit  V50 frame  V50 stacking  stacked not injected  not catalogued")
 for r in results
-    @printf("%-9s  %5.2f  %9.2f  %12.2f  %d\n", r.name, r.limit, v50(r.mag, r.frame), v50(r.mag, r.stacked), r.extra)
+    @printf("%-9s  %5.2f  %9.2f  %12.2f  %20d  %d\n", r.name, r.limit, v50(r.mag, r.frame), v50(r.mag, r.stacked), r.extra, r.unknown)
 end
