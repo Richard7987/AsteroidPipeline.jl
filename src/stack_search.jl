@@ -76,7 +76,8 @@ function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, ep
     # tracks with a frame left out are measured against their own kind's noise
     frames(c) = filter(!=(c.skip), 1:n)
     r = round(Int, 4fwhm)
-    passes(c, o) = !any(k -> _on_bright_light(images[o[k]], masks[o[k]], _track_pixel(c, k, offsets[o], τ)), frames(c)) &&
+    skies = [_sky_noise(img, m) for (img, m) in zip(images, masks)]
+    passes(c, o) = !any(k -> _on_bright_light(images[o[k]], masks[o[k]], skies[o[k]], _track_pixel(c, k, offsets[o], τ)), frames(c)) &&
         !any(k -> _negative_beside(differences[o[k]], dmasks[o[k]], _track_pixel(c, k, offsets[o], τ)..., max_negative), frames(c)) &&
         median(_elongation(maps[o[k]], dmasks[o[k]], _track_pixel(c, k, offsets[o], τ)..., r) for k in frames(c)) <= 1.7
     best = [0.0, 0.0]
@@ -258,8 +259,8 @@ function _elongation(M, mask, x::Integer, y::Integer, r::Integer)
     return sqrt(major / max(minor, 1e-9))
 end
 
-_on_bright_light(image, mask, (x, y)) =
-    isempty(_drop_on_bright_background(Table(xcen=[Float64(x)], ycen=[Float64(y)]), image, mask, 1.0))
+_on_bright_light(image, mask, sky_noise, (x, y)) =
+    isempty(_drop_on_bright_background(Table(xcen=[Float64(x)], ycen=[Float64(y)]), image, mask, 1.0; sky_noise))
 
 # Frame orders in which no constant motion lines up, for N >= 3 frames.
 function _scrambled_orders(n::Integer)

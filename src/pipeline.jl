@@ -446,10 +446,8 @@ an optical ghost, or a diffraction spike that turns between exposures, all
 of which can move just plausibly enough to link. Real objects on IASC sets
 sit within ±0.12σ; ghosts and spikes reached 1.7-2.4σ.
 """
-function _drop_on_bright_background(detections, image, mask, max_excess::Real)
-    valid = mask === nothing ? vec(image) : image[.!mask]
-    sky = median(valid)
-    σ = 1.4826 * median(abs.(valid .- sky))
+function _drop_on_bright_background(detections, image, mask, max_excess::Real; sky_noise=_sky_noise(image, mask))
+    sky, σ = sky_noise
     σ > 0 || return detections
     n1, n2 = size(image)
     keep = map(detections) do d
@@ -462,6 +460,13 @@ function _drop_on_bright_background(detections, image, mask, max_excess::Real)
         isempty(ring) || (median(ring) - sky) / σ <= max_excess
     end
     return detections[keep]
+end
+
+# The frame's sky and its robust noise, over unmasked pixels.
+function _sky_noise(image, mask)
+    valid = mask === nothing ? vec(image) : image[.!mask]
+    sky = median(valid)
+    return sky, 1.4826 * median(abs.(valid .- sky))
 end
 
 """
