@@ -27,7 +27,7 @@ result: two telescopes on one mountain can only be told apart by name.
 
 ## 2. The pixel scale
 
-Search tolerances are angles (a 2″ linking radius, rates of 3–210″/h); the
+Search tolerances are angles (a 2″ linking radius, rates from 3″/h to what the field and the sequence allow); the
 pipeline works in pixels. [`analyze_set`](@ref) measures the scale from the
 images and calls [`pipeline_config`](@ref) with it. With
 [`run_pipeline`](@ref), do the same:

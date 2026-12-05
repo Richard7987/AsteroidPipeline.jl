@@ -57,6 +57,24 @@ from the version picker at the top right.
   aside](validation/holdout.md) it found 326 synthetic asteroids against
   277, less than the 1.2 times declared, and 13 other tracklets against
   9, one more than declared.
+- [`pipeline_config`](@ref) takes the fastest speed searched from the
+  frames' size and epochs (the speed at which an object crosses the
+  field's shorter side within the shortest stretch of `min_frames` frames;
+  [`analyze_set`](@ref) passes them), not a fixed ~210″/h: about 1000″/h on
+  IASC sets. On 11 campaign sets with synthetic asteroids at 100–1000″/h it
+  found 285 of 1,100 instead of 91; none faster than 300″/h had been found
+  ([Fast objects and trails](validation/fast.md)).
+- [`run_pipeline`](@ref) drops a tracklet fast enough to trail by 2 FWHM or
+  more in an exposure whose light fits a point source better than that
+  trail (`trail_test`, on in [`pipeline_config`](@ref)). On the 11
+  campaign sets it took the tracklets neither injected nor catalogued from
+  15 to 9, the 6 faster than 210″/h all gone, and found 284 fast synthetic
+  asteroids of 285. On the [sets kept aside](validation/holdout.md) the same
+  synthetic asteroids were found with it and without (270 fast, 347 faint),
+  and the fast tracklets neither injected nor catalogued went from 7 to 2.
+- [`stack_search`](@ref) measures each frame's sky once for its
+  bright-light test instead of once per track tested; the results are the
+  same.
 - [`link_candidates`](@ref) drops the tracklets that share two points with a
   longer one by looking only at those that share a point, with the same
   tracklets kept. On 60,000 tracklets this takes 0.19 s, where the earlier

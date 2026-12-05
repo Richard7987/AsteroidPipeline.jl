@@ -186,6 +186,11 @@ the same 113 and 27, bin by bin.
 |:--|--:|--:|--:|--:|
 | recovered | 50% | 66% | 57% | 20% |
 
+The two fastest bins were measured with the speed limit raised by hand to
+1100″/h in `examples/injection_test.jl`; with the defaults of the time,
+about 210″/h, almost nothing faster was found. The limit now follows the
+field and the sequence ([Fast objects and trails](fast.md)).
+
 ### A blind test
 
 | Set | Checked by hand | The pipeline's candidates were |

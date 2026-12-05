@@ -54,7 +54,8 @@ that real objects pass and coincidences don't:
 
 | Test | Real objects | Why |
 |:--|:--|:--|
-| moves at 3–210″/h (`min_speed`, `max_speed`) | main belt ~20–40″/h, Trojans ~10–15″/h | slower is a star matched to itself |
+| moves at 3″/h or faster, up to the speed at which it stays on the frames for `min_frames` of them (`min_speed`, `max_speed`) | main belt ~20–40″/h, Trojans ~10–15″/h | slower is a star matched to itself |
+| trails as far as its speed says, when that is 2 FWHM or more in an exposure (`trail_test`) | | chance alignments of point-like peaks don't trail |
 | straight line, within 1 px RMS (`max_residual`) — or 3 times the astrometric residual, if larger (at most 2 px) | 0.1–0.3 px measured | chance alignments wander (median 2.6 px) |
 | brightness constant within ×2.5 (`max_flux_ratio`) | | unrelated detections differ |
 | seen in 3 or more frames (`min_frames`) | | a real object can fall in a gap in one frame |
@@ -97,7 +98,8 @@ All of the above, as validated on real data, is
 | `max_background_excess` | 1σ | step 3 |
 | `max_negative` | 6σ | step 3 |
 | `match_radius` | 2″ | step 4 |
-| `min_speed`, `max_speed` | 3″/h, ~210″/h | step 4 |
+| `min_speed`, `max_speed` | 3″/h; the field's shorter side over the shortest stretch of `min_frames` frames (~1000″/h on IASC sets) | step 4 |
+| `trail_test` | on | step 4 |
 | `max_residual` | 1 px | step 4 |
 | `max_flux_ratio` | 2.5 | step 4 |
 | `min_frames` | 3 | step 4 |
