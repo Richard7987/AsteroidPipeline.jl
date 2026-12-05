@@ -154,19 +154,35 @@ end
 # Median FWHM (pixels) of bright, unsaturated, isolated stars in `image`, from
 # Gaussian-weighted second moments whose weight is matched to each star (its σ
 # the star's at convergence), so a wide PSF is not cut by a fixed box.
-function _measure_fwhm(image::AbstractMatrix, mask)
+function _measure_fwhm(image::AbstractMatrix, mask; max_stars::Integer=500)
     dets = detect_sources(image; threshold=20.0, mask, min_sharpness=0.3)
     n1, n2 = size(image)
     bg = median(image[.!mask])
     xs, ys = collect(dets.xcen), collect(dets.ycen)
+    cell = 12.0
+    grid = Dict{Tuple{Int,Int},Vector{Int}}()
+    for i in eachindex(xs)
+        push!(get!(grid, (floor(Int, xs[i] / cell), floor(Int, ys[i] / cell)), Int[]), i)
+    end
+    function crowded(i, r)
+        cx, cy, k = floor(Int, xs[i] / cell), floor(Int, ys[i] / cell), ceil(Int, r / cell)
+        for gx in cx-k:cx+k, gy in cy-k:cy+k, j in get(grid, (gx, gy), Int[])
+            j != i && hypot(xs[j] - xs[i], ys[j] - ys[i]) < r && return true
+        end
+        return false
+    end
+    # detections come in raster order; this one spreads the first max_stars over the frame
+    order = sortperm(mod.(eachindex(xs) .* 0.6180339887498949, 1.0))
     σs = Float64[]
-    for (i, d) in enumerate(dets)
-        x, y = round(Int, d.xcen), round(Int, d.ycen)
+    for i in order
+        length(σs) >= max_stars && break
+        x, y = round(Int, xs[i]), round(Int, ys[i])
         (8 < x <= n2 - 8 && 8 < y <= n1 - 8) || continue
         any(@view mask[y-4:y+4, x-4:x+4]) && continue           # touches a gap or a saturated core
+        crowded(i, 12) && continue
         σ = _adaptive_sigma(image, bg, x, y)
         isfinite(σ) || continue
-        any(j -> j != i && hypot(xs[j] - d.xcen, ys[j] - d.ycen) < max(12, 7σ), eachindex(xs)) && continue
+        crowded(i, max(12, 7σ)) && continue
         push!(σs, σ)
     end
     isempty(σs) && error("no star bright and isolated enough to measure the PSF")
