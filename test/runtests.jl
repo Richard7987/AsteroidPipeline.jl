@@ -1936,6 +1936,7 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test P._trail_consistent(trk, ts, w, data(trailed))
         @test !P._trail_consistent(trk, ts, w, data(pointlike))
         @test P._trail_consistent(trk, ts, w, merge(data(pointlike), (exptimes=fill(exptime / 4, 4),)))   # 5 px: not tested
+        @test (@elapsed P._line_fits(zeros(3000, 3000), falses(3000, 3000), 1500.0, 1500.0, [0.6, 0.8], 1800.0, 2.0)) < 10
 
         @test P._check_frame_quality("ok.fits", 900, 170) < 30
         @test (@test_logs (:warn,) P._check_frame_quality("bad.fits", 160_000, 170)) > 30

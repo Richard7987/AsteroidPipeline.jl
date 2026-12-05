@@ -102,6 +102,12 @@ from the version picker at the top right.
 
 **Fixed**
 
+- The trail test of [`run_pipeline`](@ref) takes a fraction of a second
+  for a trail of any length. Its cost grew as the fourth power of the
+  trail's length: on a Las Cumbres set of 200 s exposures, whose fastest
+  tracklets trail over 1,000 px, one set had not finished in 3.5 hours.
+  The fit is the same, its significances within 2% and its decision the
+  same on synthetic trails.
 - The FWHM measured for [`inject_movers`](@ref), the trail test and the
   limiting magnitude takes seconds on a frame with tens of thousands of
   sources; on one Pan-STARRS1 set strewn with saturated pixels it took 30

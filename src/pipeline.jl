@@ -531,30 +531,51 @@ function _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length::R
         own = world_to_pix(w, sky)
         x, y = own[1, 1], own[2, 1]
         u = (own[:, 2] .- own[:, 1]) ./ hypot(own[1, 2] - own[1, 1], own[2, 2] - own[2, 1])
-        point .+= _model_fit(trail.differences[k], trail.masks[k], x, y, u, 0.0, σ)
+        point .+= only(_line_fits(trail.differences[k], trail.masks[k], x, y, u, 0.0, σ))
         # the detection may sit anywhere along its trail
-        trailed .+= argmax(f -> _significance(f...),
-                           (_model_fit(trail.differences[k], trail.masks[k], x + s * u[1], y + s * u[2], u, len, σ)
-                            for s in range(-len / 2, len / 2; length=max(2, ceil(Int, len / σ)))))
+        trailed .+= argmax(f -> _significance(f...), _line_fits(trail.differences[k], trail.masks[k], x, y, u, len, σ))
     end
     return _significance(trailed...) >= _significance(point...)
 end
 
 _significance(md, mm) = mm > 0 ? md / sqrt(mm) : -Inf
 
-# (Σ m·d, Σ m²) over unmasked pixels of difference `d` for `m`, a Gaussian
-# of `σ` drawn along a segment of `len` px in direction `u`, centred at (x, y).
-function _model_fit(d, mask, x, y, u, len, σ)
+# (Σ m·d, Σ m²) over unmasked pixels of difference `d` for `m`, a Gaussian of
+# `σ` drawn along a segment of `len` px in direction `u` (a sample every σ/2,
+# m divided by their number), for each centre on the line through (x, y)
+# within len/2 of it, a σ apart. Each sample's overlap with `d` and with its
+# neighbours is summed once, so the cost grows with len, not len⁴.
+function _line_fits(d, mask, x, y, u, len, σ)
     n1, n2 = size(d)
-    h = ceil(Int, len / 2 + 3σ)
-    steps = range(-len / 2, len / 2; length=max(1, ceil(Int, 2len / σ) + 1))
-    md = mm = 0.0
-    for j in round(Int, x)-h:round(Int, x)+h, i in round(Int, y)-h:round(Int, y)+h
-        (1 <= i <= n1 && 1 <= j <= n2 && !mask[i, j]) || continue
-        m = sum(exp(-((j - x - s * u[1])^2 + (i - y - s * u[2])^2) / (2σ^2)) for s in steps) / length(steps)
-        md += m * d[i, j]; mm += m^2
+    δ = σ / 2
+    n = round(Int, len / (2δ))
+    J = 2n
+    O = min(2J, ceil(Int, 8σ / δ))
+    r = ceil(Int, 4σ)
+    c = zeros(2J + 1)
+    K = zeros(2J + 1, O + 1)                          # K[a, o+1] = Σ G_a G_(a+o)
+    for a in 1:2J+1
+        px, py = x + (a - J - 1) * δ * u[1], y + (a - J - 1) * δ * u[2]
+        for jj in round(Int, px)-r:round(Int, px)+r, ii in round(Int, py)-r:round(Int, py)+r
+            (1 <= ii <= n1 && 1 <= jj <= n2 && !mask[ii, jj]) || continue
+            g = exp(-((jj - px)^2 + (ii - py)^2) / (2σ^2))
+            c[a] += g * d[ii, jj]
+            for o in 0:min(O, 2J + 1 - a)
+                K[a, o+1] += g * exp(-((jj - px - o * δ * u[1])^2 + (ii - py - o * δ * u[2])^2) / (2σ^2))
+            end
+        end
     end
-    return (md, mm)
+    pc = [0.0; cumsum(c)]
+    pk = [[0.0; cumsum(K[:, o+1])] for o in 0:O]
+    N = 2n + 1
+    return map(-n:2:n) do jc
+        lo, hi = jc - n + J + 1, jc + n + J + 1
+        mm = pk[1][hi+1] - pk[1][lo]
+        for o in 1:min(O, hi - lo)
+            mm += 2 * (pk[o+1][hi-o+1] - pk[o+1][lo])
+        end
+        ((pc[hi+1] - pc[lo]) / N, mm / N^2)
+    end
 end
 
 function _negative_beside(difference, mask, x::Integer, y::Integer, max_negative::Real)
