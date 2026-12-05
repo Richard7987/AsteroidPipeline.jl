@@ -416,6 +416,19 @@ against 302 in the seventh run.
 whose thresholds had been highest; no set lost. On the sets kept aside the
 gain was smaller: 1.18 times as many found where these gave 1.40.
 
+### Ninth to eleventh runs: faster speeds and the trail test
+
+With the speed searched set by the field and the sequence (about 1000″/h
+instead of 210″/h; [Fast objects and trails](fast.md)), the same synthetic
+asteroids were found: half at V 21.34 frame by frame and 21.95 with
+stacking. The stacked tracklets neither injected nor catalogued were 4.
+Over all tracklets, counted from this run on, there were 15, more than the
+11 declared. 6 of them went faster than 210″/h, all frame by frame and of
+3 points. With the trail test (a tracklet that trails by 2 FWHM or more
+must fit that trail at least as well as a point source), every set found
+the same synthetic asteroids again, and the tracklets neither injected nor
+catalogued were 9, none of them fast.
+
 ## 4. Discussion
 
 **Against IASC.** Miller et al. (2024) give Pan-STARRS's pipeline a limit of
@@ -467,7 +480,7 @@ julia --project=. examples/faint_completeness.jl
 ```
 
 It reads the sets from `data/real/iasc` and keeps each set's result in
-`data/real/faint_completeness8` (the earlier runs' in `data/real/faint_completeness` to `faint_completeness7`); `examples/stack_loss_budget.jl` keeps its measurements in `data/real/stack_loss_budget2` (the first run's in `stack_loss_budget`), and `examples/stack_holdout.jl` in `data/real/stack_holdout` and `stack_holdout2`; a second run only prints the tables.
+`data/real/faint_completeness11` (the earlier runs' in `data/real/faint_completeness` to `faint_completeness10`); `examples/stack_loss_budget.jl` keeps its measurements in `data/real/stack_loss_budget2` (the first run's in `stack_loss_budget`), and `examples/stack_holdout.jl` in `data/real/stack_holdout` and `stack_holdout2`; a second run only prints the tables.
 
 ## References
 

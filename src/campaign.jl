@@ -4,13 +4,13 @@ folder or a list of FITS files — to the MPC report that is submitted for it.
 =#
 
 """
-    pipeline_config(pixel_scale_arcsec; n_frames=4) -> NamedTuple
+    pipeline_config(pixel_scale_arcsec; n_frames=4, image_size=nothing, epochs=nothing) -> NamedTuple
 
 [`run_pipeline`](@ref) keywords for a same-field sequence of frames at this
 pixel scale (arcsec/pixel): the configuration validated against every local
 IASC set (see the IASC validation page of the docs), with its tolerances kept
 in arcseconds and converted to this scale's pixels — a 2" linking radius,
-speeds of 3"/h to ~210"/h. Detection on each frame minus the sequence's
+speeds of 3"/h to ~210"/h (but see below). Detection on each frame minus the sequence's
 median at 6σ, fill-value gaps masked, single-pixel spikes, hot pixels,
 bright-star light and badly subtracted stars (a negative as deep as the
 detection threshold beside the detection) dropped, each frame's WCS refit to Gaia DR3, tracklets held
@@ -18,12 +18,27 @@ to straight-line, constant-brightness tests. A tracklet needs half of the
 sequence's `n_frames`, and at least 3 (3 for a 4-frame IASC set): in a long
 sequence a real object is in most frames, while a few frames' noise can
 line up by chance.
+
+With the frames' `image_size` (ny, nx) and `epochs` (days), the fastest speed
+is the one at which an object still crosses the field's shorter side within
+the shortest stretch of the sequence holding that many frames: faster, it
+is not in enough of them to be linked. A tracklet fast enough to trail by
+2 FWHM or more in an exposure must look like that trail in the differences
+(`trail_test`): chance alignments of point-like peaks do not.
 """
-pipeline_config(pixel_scale_arcsec::Real; n_frames::Integer=4) = (
-    threshold=6.0, match_radius=2.0 / pixel_scale_arcsec, max_speed=5050.0 / pixel_scale_arcsec,
-    mask_fill_values=true, refine_astrometry=true, difference_stack=true, min_sharpness=0.3,
-    min_speed=3.0 * 24 / pixel_scale_arcsec, max_flux_ratio=2.5, max_residual=1.0, min_frames=max(3, cld(n_frames, 2)),
-    max_background_excess=1.0, detector_artifact_radius=2.0, max_negative=6.0)
+function pipeline_config(pixel_scale_arcsec::Real; n_frames::Integer=4, image_size=nothing, epochs=nothing)
+    min_frames = max(3, cld(n_frames, 2))
+    max_speed = 5050.0 / pixel_scale_arcsec
+    if image_size !== nothing && epochs !== nothing && length(epochs) >= min_frames
+        t = sort(epochs)
+        window = minimum(t[i+min_frames-1] - t[i] for i in 1:length(t)-min_frames+1)
+        window > 0 && (max_speed = minimum(image_size) / window)
+    end
+    return (threshold=6.0, match_radius=2.0 / pixel_scale_arcsec, max_speed,
+            mask_fill_values=true, refine_astrometry=true, difference_stack=true, min_sharpness=0.3,
+            min_speed=3.0 * 24 / pixel_scale_arcsec, max_flux_ratio=2.5, max_residual=1.0, min_frames,
+            max_background_excess=1.0, detector_artifact_radius=2.0, max_negative=6.0, trail_test=true)
+end
 
 """
     IASC_PS1_CONFIG
@@ -714,7 +729,8 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
     limiting_mag = NaN
     if reliable
         progress(:search, 0.3)
-        cfg = something(config, pipeline_config(_pixel_scale_arcsec(wcs[used[1]], image_size); n_frames=length(used)))
+        cfg = something(config, pipeline_config(_pixel_scale_arcsec(wcs[used[1]], image_size); n_frames=length(used),
+                                                      image_size, epochs=epochs[used]))
         found = run_pipeline(cleaned[used]; cfg..., reference_stars=stars)
         if stack
             progress(:stack, 0.6)

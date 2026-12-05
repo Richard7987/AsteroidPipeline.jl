@@ -120,6 +120,47 @@ plus the 4 more other tracklets on the saved inputs). Cache
 data/real/faint_completeness8.
 
 Result: V 21.95 (met); 5 neither injected nor catalogued (met).
+
+Run again (2026-12-04) after pipeline_config's speed limit came to follow
+the field and the sequence, about 1000″/h on these sets instead of 210″/h:
+more pairs of detections can link, by chance too. Same sets, seeds and
+settings. Expected: half found frame by frame at V 21.34 ± 0.02 and with
+stacking at V 21.93 or fainter; no more than 8 stacked tracklets neither
+injected nor catalogued (5 before, plus 3); and, now counted over all
+tracklets, the frame-by-frame search's too (not counted before), no more
+than 11 neither injected nor catalogued, one per set. Cache
+data/real/faint_completeness9.
+
+Result: V 21.34 frame by frame and 21.95 with stacking (met); 4 stacked
+tracklets neither injected nor catalogued (met); 15 over all tracklets
+(not met).
+
+Run again (2026-12-04), a diagnostic with nothing expected but run 9's
+counts again: each tracklet neither injected nor catalogued is kept with
+its speed (first to last point), points, magnitude and whether stacked, to
+see how many go faster than the old limit (about 210″/h), and so could
+not have linked before. Same sets, seeds and settings. Cache
+data/real/faint_completeness10.
+
+Result: run 9's counts again, the same in every set. Of the 15, 6 go
+faster than 210″/h (338 to 761″/h), all frame by frame, 3 points, V 21.4
+to 22.1; the other 9 go 31 to 129″/h.
+
+Run again (2026-12-04) with run_pipeline's trail test, chosen after run
+10: a tracklet that trails by 2 FWHM or more in an exposure must fit that
+trail in the differences at least as well as a point source. Chosen on
+these sets (not a test of it; the sets kept aside are). Same sets, seeds
+and settings; cache data/real/faint_completeness11. Expected: half found
+frame by frame at V 21.34 ± 0.02 and with stacking at V 21.93 or fainter;
+of run 10's 6 fast tracklets neither injected nor catalogued, no more than
+2 left; and over all tracklets, no more than 11 neither injected nor
+catalogued.
+
+Result: V 21.34 and 21.95, every set finding the same synthetic asteroids
+as in run 10 (met); none of the 6 fast tracklets left (met); 9 neither
+injected nor catalogued over all tracklets (met). XY72_p01's 50″/h
+frame-by-frame tracklet is now found by the stacked search instead (3
+points, 49″/h, 11″ away).
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
@@ -128,7 +169,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
 const EDGES = 21.0:0.25:23.5
 
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness8")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "faint_completeness11")
 
 orbits = read_mpcorb(download_mpcorb())
 function measure(k, name)
@@ -143,9 +184,20 @@ function measure(k, name)
     real = Set(all_found.tracklet[all_found.recovered])
     extra = count(id -> !(id in real), r.stacked)
     unknown = count(id -> !(id in real) && !haskey(r.known, id), r.stacked)
-    @printf("%s: %.0f s, limit V %.2f; recovered %d frame by frame, %d with stacking; stacked not injected: %d (not catalogued: %d)\n",
-            name, time() - t0, r.limiting_mag, count(frame.recovered), count(all_found.recovered), extra, unknown)
-    (name=name, mag=all_found.mag, frame=frame.recovered, stacked=all_found.recovered, extra=extra, unknown=unknown,
+    ids = unique(r.candidates.id)
+    extra_all = count(id -> !(id in real), ids)
+    unknown_all = count(id -> !(id in real) && !haskey(r.known, id), ids)
+    others = map(filter(id -> !(id in real) && !haskey(r.known, id), ids)) do id
+        c = r.candidates[findall(==(id), r.candidates.id)]
+        i, j = argmin(c.epoch), argmax(c.epoch)
+        hours = (c.epoch[j] - c.epoch[i]) * 24
+        (id=id, stacked=id in r.stacked, points=length(c), mag=(m = filter(isfinite, c.mag); isempty(m) ? NaN : median(m)),
+         speed=hypot((c.ra[j] - c.ra[i]) * cosd(c.dec[i]), c.dec[j] - c.dec[i]) * 3600 / hours, ra=c.ra[i], dec=c.dec[i])
+    end
+    @printf("%s: %.0f s, limit V %.2f; recovered %d frame by frame, %d with stacking; stacked not injected: %d (not catalogued: %d); all: %d (%d)\n",
+            name, time() - t0, r.limiting_mag, count(frame.recovered), count(all_found.recovered), extra, unknown,
+            extra_all, unknown_all)
+    (name=name, mag=all_found.mag, frame=frame.recovered, stacked=all_found.recovered, extra=extra, unknown=unknown, extra_all=extra_all, unknown_all=unknown_all, others=others,
      limit=r.limiting_mag, reliable=r.reliable)
 end
 
@@ -191,4 +243,17 @@ end
 println("\nset        limit  V50 frame  V50 stacking  stacked not injected  not catalogued")
 for r in results
     @printf("%-9s  %5.2f  %9.2f  %12.2f  %20d  %d\n", r.name, r.limit, v50(r.mag, r.frame), v50(r.mag, r.stacked), r.extra, r.unknown)
+end
+if all(r -> haskey(r, :extra_all), results)
+    @printf("all tracklets not injected: %d, of those not catalogued: %d\n", sum(r.extra_all for r in results),
+            sum(r.unknown_all for r in results))
+end
+if all(r -> haskey(r, :others), results)
+    println("\ntracklets neither injected nor catalogued")
+    for r in results, o in r.others
+        @printf("%-9s  %-8s  %2d points  V %5.2f  %6.0f\"/h  RA %.5f  Dec %.5f\n", r.name,
+                o.stacked ? "stacked" : "frame", o.points, o.mag, o.speed, o.ra, o.dec)
+    end
+    speeds = [o.speed for r in results for o in r.others]
+    @printf("faster than 210\"/h: %d of %d\n", count(>(210), speeds), length(speeds))
 end

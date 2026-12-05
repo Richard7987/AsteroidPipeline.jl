@@ -86,6 +86,7 @@ makedocs(;
             "Sets kept aside" => "validation/holdout.md",
             "Other telescopes" => "validation/telescopes.md",
             "Other tools on the same data" => "validation/comparison.md",
+            "Fast objects and trails" => "validation/fast.md",
         ],
         "Reference" => [
             "Image sets and reports" => "reference/sets.md",
