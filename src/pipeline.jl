@@ -12,7 +12,8 @@
                  min_speed::Real=0.0, max_flux_ratio::Real=Inf, max_residual::Real=Inf,
                  min_sharpness::Real=-Inf, exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                  subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
-                 detector_artifact_radius::Real=0.0, max_negative::Real=Inf)
+                 detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
+                 trail_test::Bool=false)
 
 Run the local stages of the pipeline — detection, linking, and
 astrometric calibration — on a time-ordered sequence of FITS frames from
@@ -88,6 +89,9 @@ IASC/Pan-STARRS1 sets need:
 - `max_negative` (σ; difference path): drop a detection with a pixel this
   far below zero beside it in the difference — half of what a star leaves
   when a frame is misaligned or its seeing changes (see [`_drop_dipoles`](@ref)).
+- `trail_test` (difference path): drop a tracklet whose speed trails it by 2
+  FWHM or more in an exposure (`exptime_key`) but whose light fits a point
+  source better than that trail (see [`_trail_consistent`](@ref)).
 - `min_sharpness`: drop single-pixel spikes — cosmic rays, hot pixels —
   at detection (see [`detect_sources`](@ref)); `0.3` on IASC data.
 
@@ -113,13 +117,14 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
                        min_speed::Real=0.0, max_flux_ratio::Real=Inf, max_residual::Real=Inf,
                        min_sharpness::Real=-Inf, exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                        subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
-                       detector_artifact_radius::Real=0.0, max_negative::Real=Inf)
-    detections_per_frame, wcs_per_frame, timestamps, n_gated, astrometric_rms_px = _detect_all_frames(
+                       detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
+                       trail_test::Bool=false)
+    detections_per_frame, wcs_per_frame, timestamps, n_gated, astrometric_rms_px, trail = _detect_all_frames(
         fits_paths; timestamp_key, threshold, box_size, aperture_radius,
         reference, psf_threshold, psf_min_separation, quality_max_std, plate_solve_api_key,
         photometric_outlier_threshold, mask_fill_values, difference_stack,
         refine_astrometry, reference_stars, min_sharpness, exptime_key, subpixel_alignment,
-        max_background_excess, detector_artifact_radius, max_negative)
+        max_background_excess, detector_artifact_radius, max_negative, trail_test)
 
     effective_min_frames = min_frames === nothing ? length(fits_paths) - n_gated : min_frames
     tracklets = link_candidates(detections_per_frame, timestamps;
@@ -128,6 +133,7 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
     isfinite(astrometric_rms_px) && (max_residual = max(max_residual, min(3 * astrometric_rms_px, 2.0)))
     tracklets = _filter_tracklets(tracklets, detections_per_frame, timestamps; min_speed, max_flux_ratio, max_residual,
                                   min_frames=effective_min_frames)
+    trail === nothing || (tracklets = filter(t -> _trail_consistent(t, timestamps, wcs_per_frame[1], trail), tracklets))
     return astrometric_calibrate(tracklets, wcs_per_frame, timestamps)
 end
 
@@ -161,7 +167,8 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
                              min_sharpness::Real=-Inf,
                              exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                              subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
-                             detector_artifact_radius::Real=0.0, max_negative::Real=Inf)
+                             detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
+                             trail_test::Bool=false)
     reference === nothing || !(mask_fill_values || difference_stack || refine_astrometry) ||
         throw(ArgumentError("mask_fill_values, difference_stack and refine_astrometry apply only " *
                             "without `reference` (the ZOGY path has its own registration and masks)"))
@@ -169,6 +176,8 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
     wcs_per_frame = WCSTransform[]
     timestamps = Float64[]
     n_gated = 0
+    exptimes = Float64[]
+    trail = nothing
     rms_px = Float64[]       # refined astrometry's residual per frame, in pixels
     # difference_stack needs every frame before it can detect in any of them
     stacked_images = Matrix{Float64}[]
@@ -199,6 +208,8 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
             gain = haskey(read_header(hdu), "GAIN") ? read_key(hdu, "GAIN")[1] : 1.0
 
             push!(timestamps, epoch)
+            push!(exptimes, exptime_key !== nothing && haskey(read_header(hdu), exptime_key) ?
+                            Float64(read_key(hdu, exptime_key)[1]) : 0.0)
 
             if reference === nothing
                 image = permutedims(raw)
@@ -287,6 +298,15 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
         if isfinite(max_negative)
             per_frame = [_drop_dipoles(d, diff, m, max_negative) for (d, diff, m) in zip(per_frame, differences, diff_masks)]
         end
+        if trail_test && all(>(0), exptimes)
+            fwhm = try
+                _measure_fwhm(stacked_images[1], something(stacked_masks[1], falses(size(stacked_images[1]))))
+            catch e
+                @warn "trail test skipped: no PSF measured" exception = e
+                NaN
+            end
+            isfinite(fwhm) && (trail = (differences=differences, masks=diff_masks, wcss=copy(wcs_per_frame), exptimes, fwhm))
+        end
         append!(detections_per_frame, per_frame)
     end
 
@@ -308,7 +328,7 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
         end
     end
 
-    return detections_per_frame, wcs_per_frame, timestamps, n_gated, isempty(rms_px) ? NaN : median(rms_px)
+    return detections_per_frame, wcs_per_frame, timestamps, n_gated, isempty(rms_px) ? NaN : median(rms_px), trail
 end
 
 """
@@ -481,6 +501,60 @@ negative lobe side by side.
 function _drop_dipoles(detections, difference, mask, max_negative::Real)
     keep = map(d -> !_negative_beside(difference, mask, round(Int, d.xcen), round(Int, d.ycen), max_negative), detections)
     return detections[keep]
+end
+
+"""
+    _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length=2.0) -> Bool
+
+Whether a tracklet's light looks like the trail its own speed draws in
+each exposure. Its speed and exposure times give the trail's length and
+direction in every frame; if that length is at least `min_length` FWHM,
+the normalized differences (`trail.differences`, each frame's own grid)
+must fit a trail of that length, summed over the tracklet's frames, at
+least as well as a point source at the detections: a real fast object
+trails, a chance alignment of point-like peaks does not. `trail` holds
+`differences`, `masks`, `wcss`, `exptimes` (s) and `fwhm` (px);
+`tracklet`'s points are on `first_wcs`'s grid.
+"""
+function _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length::Real=2.0)
+    ts = [timestamps[p.frame] for p in tracklet]
+    _, vx = _linfit(ts, [p.x for p in tracklet])
+    _, vy = _linfit(ts, [p.y for p in tracklet])
+    lengths = [hypot(vx, vy) * trail.exptimes[p.frame] / 86400 for p in tracklet]
+    median(lengths) >= min_length * trail.fwhm || return true
+    σ = trail.fwhm / (2 * sqrt(2 * log(2)))
+    point = zeros(2); trailed = zeros(2)              # summed (m·d, m·m) of each model
+    for (p, len) in zip(tracklet, lengths)
+        k = p.frame
+        w = trail.wcss[k]
+        sky = pix_to_world(first_wcs, [p.x p.x + vx / 1000; p.y p.y + vy / 1000])
+        own = world_to_pix(w, sky)
+        x, y = own[1, 1], own[2, 1]
+        u = (own[:, 2] .- own[:, 1]) ./ hypot(own[1, 2] - own[1, 1], own[2, 2] - own[2, 1])
+        point .+= _model_fit(trail.differences[k], trail.masks[k], x, y, u, 0.0, σ)
+        # the detection may sit anywhere along its trail
+        trailed .+= argmax(f -> _significance(f...),
+                           (_model_fit(trail.differences[k], trail.masks[k], x + s * u[1], y + s * u[2], u, len, σ)
+                            for s in range(-len / 2, len / 2; length=max(2, ceil(Int, len / σ)))))
+    end
+    return _significance(trailed...) >= _significance(point...)
+end
+
+_significance(md, mm) = mm > 0 ? md / sqrt(mm) : -Inf
+
+# (Σ m·d, Σ m²) over unmasked pixels of difference `d` for `m`, a Gaussian
+# of `σ` drawn along a segment of `len` px in direction `u`, centred at (x, y).
+function _model_fit(d, mask, x, y, u, len, σ)
+    n1, n2 = size(d)
+    h = ceil(Int, len / 2 + 3σ)
+    steps = range(-len / 2, len / 2; length=max(1, ceil(Int, 2len / σ) + 1))
+    md = mm = 0.0
+    for j in round(Int, x)-h:round(Int, x)+h, i in round(Int, y)-h:round(Int, y)+h
+        (1 <= i <= n1 && 1 <= j <= n2 && !mask[i, j]) || continue
+        m = sum(exp(-((j - x - s * u[1])^2 + (i - y - s * u[2])^2) / (2σ^2)) for s in steps) / length(steps)
+        md += m * d[i, j]; mm += m^2
+    end
+    return (md, mm)
 end
 
 function _negative_beside(difference, mask, x::Integer, y::Integer, max_negative::Real)

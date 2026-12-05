@@ -22,7 +22,9 @@ line up by chance.
 With the frames' `image_size` (ny, nx) and `epochs` (days), the fastest speed
 is the one at which an object still crosses the field's shorter side within
 the shortest stretch of the sequence holding that many frames: faster, it
-is not in enough of them to be linked.
+is not in enough of them to be linked. A tracklet fast enough to trail by
+2 FWHM or more in an exposure must look like that trail in the differences
+(`trail_test`): chance alignments of point-like peaks do not.
 """
 function pipeline_config(pixel_scale_arcsec::Real; n_frames::Integer=4, image_size=nothing, epochs=nothing)
     min_frames = max(3, cld(n_frames, 2))
@@ -35,7 +37,7 @@ function pipeline_config(pixel_scale_arcsec::Real; n_frames::Integer=4, image_si
     return (threshold=6.0, match_radius=2.0 / pixel_scale_arcsec, max_speed,
             mask_fill_values=true, refine_astrometry=true, difference_stack=true, min_sharpness=0.3,
             min_speed=3.0 * 24 / pixel_scale_arcsec, max_flux_ratio=2.5, max_residual=1.0, min_frames,
-            max_background_excess=1.0, detector_artifact_radius=2.0, max_negative=6.0)
+            max_background_excess=1.0, detector_artifact_radius=2.0, max_negative=6.0, trail_test=true)
 end
 
 """

@@ -1919,6 +1919,24 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         gap[32, 33] = true
         @test length(P._drop_dipoles(d, diff, gap, 8.0)) == 2
 
+        # 4 frames, 20 px of motion per exposure (FWHM 4 px): a trail fits, a point does not
+        w = WCSTransform(2; crpix=[60.0, 60.0], crval=[150.0, 20.0], cdelt=[-1 / 3600, 1 / 3600],
+                         ctype=["RA---TAN", "DEC--TAN"])
+        ts = [0.0, 0.01, 0.02, 0.03]
+        trk = [(frame=k, x=40.0 + 10k, y=60.0) for k in 1:4]
+        σ = 4 / 2.3548
+        exptime = 20 / (10 / 0.01) * 86400                 # the points move 10 px per 0.01 d: 20 px per exposure
+        noise() = randn(120, 120)
+        trailed = [noise() for _ in 1:4]; pointlike = [noise() for _ in 1:4]
+        for k in 1:4, i in 1:120, j in 1:120
+            trailed[k][i, j] += 3 * sum(exp(-((j - (40 + 10k) - s)^2 + (i - 60)^2) / (2σ^2)) for s in -10:0.5:10) / 41 * 8
+            pointlike[k][i, j] += 3 * 8 * exp(-((j - (40 + 10k))^2 + (i - 60)^2) / (2σ^2))
+        end
+        data(d) = (differences=d, masks=fill(falses(120, 120), 4), wcss=fill(w, 4), exptimes=fill(exptime, 4), fwhm=4.0)
+        @test P._trail_consistent(trk, ts, w, data(trailed))
+        @test !P._trail_consistent(trk, ts, w, data(pointlike))
+        @test P._trail_consistent(trk, ts, w, merge(data(pointlike), (exptimes=fill(exptime / 4, 4),)))   # 5 px: not tested
+
         @test P._check_frame_quality("ok.fits", 900, 170) < 30
         @test (@test_logs (:warn,) P._check_frame_quality("bad.fits", 160_000, 170)) > 30
     end
