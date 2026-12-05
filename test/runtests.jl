@@ -2388,6 +2388,9 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test cfg.match_radius ≈ 2.0 / 0.2563
         @test pipeline_config(1.0).match_radius ≈ 2.0 && pipeline_config(1.0).min_speed ≈ 72.0
         @test pipeline_config(1.0).min_frames == 3 && pipeline_config(1.0; n_frames=40).min_frames == 20
+        # 4 frames 0.1 d apart on a 1000 x 2000 px field: 3 frames span 0.2 d
+        @test pipeline_config(1.0; image_size=(1000, 2000), epochs=[0.0, 0.1, 0.2, 0.3]).max_speed ≈ 5000.0
+        @test pipeline_config(1.0).max_speed ≈ 5050.0
 
         header = mpc_report_header("F51"; observers="J. Bulger", measurers="A. Name", telescope="1.8-m",
                                    net="Gaia DR3", ack_time=DateTime(2026, 10, 18, 12, 57, 58))
