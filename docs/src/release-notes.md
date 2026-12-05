@@ -102,6 +102,10 @@ from the version picker at the top right.
 
 **Fixed**
 
+- The FWHM measured for [`inject_movers`](@ref), the trail test and the
+  limiting magnitude takes seconds on a frame with tens of thousands of
+  sources; on one Pan-STARRS1 set strewn with saturated pixels it took 30
+  minutes to find no star to measure, and now takes 2 seconds.
 - [`inject_movers`](@ref) reads a frame whose image is in a later or
   tile-compressed extension, as [`analyze_set`](@ref) does.
 - [`injection_recovery`](@ref) matches points by epoch, not by frame number.

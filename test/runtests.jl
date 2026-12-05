@@ -2070,6 +2070,17 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
             end
             @test AsteroidPipeline._measure_fwhm(img, falses(size(img))) ≈ fwhm rtol = 0.04
         end
+        # a frame strewn with saturated pixels: no isolated star, said in seconds
+        σ = 4.0 / (2 * sqrt(2 * log(2))); img = 100 .+ randn(rng, 2000, 2000)
+        img[rand(rng, length(img)) .< 0.02] .= 65535.0
+        for k in 1:40
+            x0, y0 = 50 + 45k, 1000
+            for y in y0-20:y0+20, x in x0-20:x0+20
+                img[y, x] += 2e4 / (2pi * σ^2) * exp(-((x - x0)^2 + (y - y0)^2) / (2σ^2))
+            end
+        end
+        @test_throws ErrorException AsteroidPipeline._measure_fwhm(img, falses(size(img)))
+        @test (@elapsed try AsteroidPipeline._measure_fwhm(img, falses(size(img))) catch end) < 20
         # a synthetic asteroid as bright inside the zero point's aperture as a star, however wide
         for fwhm in (3.0, 6.0, 9.0)
             img = zeros(80, 80)
