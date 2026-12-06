@@ -1,0 +1,10 @@
+{
+    "julia": "1.11",
+    "packages": {
+        "AsteroidPipeline": {
+            "uuid": "1001636e-a0d1-496e-b23d-cef10bc3cdca",
+            "dev": true,
+            "path": "../.."
+        }
+    }
+}

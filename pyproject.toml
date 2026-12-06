@@ -39,6 +39,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# the Python API (import asteroidpipeline): the library run in-process
+api = ["juliacall>=0.9.24", "pandas>=2.0"]
 test = ["pytest"]
 
 [project.urls]
@@ -52,14 +54,16 @@ asteroidpipeline = "asteroid_ui.app:main"
 path = "ui/asteroid_ui/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["ui/asteroid_ui"]
-exclude = ["**/__pycache__"]
+packages = ["ui/asteroid_ui", "ui/asteroidpipeline"]
+exclude = ["**/__pycache__", "ui/asteroidpipeline/juliapkg*.json"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "src" = "asteroid_ui/julia/AsteroidPipeline/src"
 "Project.toml" = "asteroid_ui/julia/AsteroidPipeline/Project.toml"
+# juliapkg.json points at the library: the bundled copy in the wheel, the checkout otherwise
+"ui/asteroidpipeline/juliapkg.wheel.json" = "asteroidpipeline/juliapkg.json"
 "LICENSE" = "asteroid_ui/julia/AsteroidPipeline/LICENSE"
 
 [tool.hatch.build.targets.sdist]
-include = ["/ui/asteroid_ui", "/src", "/Project.toml", "/LICENSE", "/README.md", "/pyproject.toml"]
+include = ["/ui/asteroid_ui", "/ui/asteroidpipeline", "/src", "/Project.toml", "/LICENSE", "/README.md", "/pyproject.toml"]
 exclude = ["**/__pycache__"]
