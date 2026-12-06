@@ -145,6 +145,26 @@ test's, each searched with the test off and on. Declared before the run:
 No set found a synthetic asteroid fewer with the test. The run was stopped
 twice by restarts of the computer and resumed from each set's saved result.
 
+### A filter matched to trails
+
+On the 11 sets' difference images with the fast synthetic asteroids, a
+filter matched to segments of a Gaussian of the frame's FWHM, 2 to 8 FWHM
+long at every angle, against the difference search, at its threshold set
+to leave as many peaks on empty sky (5,674 over the 44 frames). Counted:
+synthetic asteroids detected on 3 frames or more.
+
+| trail / FWHM | injected | difference search | filter | both |
+|:--|--:|--:|--:|--:|
+| under 4 | 396 | 239 | 252 | 260 |
+| 4 or more | 704 | 135 | 152 | 165 |
+
+Declared before the run: at 4 FWHM or longer, at least 1.5 times as many
+for the filter to be built in. It found 1.13 times as many: not met, and
+the search is unchanged. Both together left 10,239 peaks on empty sky.
+Looked at after the result: of the 704, 169 lie inside the frame and off
+its masks on 3 frames or more, of which the search detects 120, the
+filter 135 and both 146.
+
 ### The grouping of a trail's pieces, scaled to each set
 
 The detection step groups pieces within 15 px of one another and makes a
@@ -187,10 +207,13 @@ hand in the test script; with the defaults, almost nothing faster than
 
 By trail length, the objects found are 11 of 11 kept at under 1 FWHM, 79 of
 87 at 1–2, 112 of 138 at 2–4, 74 of 100 at 4–8 and 8 of 15 at 8–16. Most of
-the longer trails are never detected in enough frames: 116 of 509 at 4–8
-FWHM and 19 of 195 at 8–16. A search for trails as such, a filter matched
-to segments of each length and angle, is what would find them. Grouping the pieces at scales set from the FWHM and the exposure did not
-find them either.
+the longer trails are never detected in enough frames, 116 of 509 at 4–8
+FWHM and 19 of 195 at 8–16, but not for want of a better search: of the
+704 at 4 FWHM or longer, 169 lie inside the frame on 3 frames or more, and
+the difference search detects 120 of those. The others cross Pan-STARRS1's
+field faster than the sequence lasts. A filter matched to trails detects
+135 of the 169, and grouping the pieces at scales set from the FWHM and
+the exposure found no more.
 
 **What it does not cover.** Synthetic trails are straight segments of
 constant brightness; real fast objects, near-Earth ones above all, may
@@ -206,6 +229,7 @@ julia --project=. examples/trail_loss_budget.jl
 julia --project=. examples/faint_completeness.jl
 julia --project=. examples/trail_holdout.jl
 julia --project=. examples/cluster_scale_test.jl ps1   # also ztf, lco, decam; at commit 7f08df2
+julia --project=. examples/trail_filter_test.jl
 ```
 
 `trail_loss_budget.jl` reads the sets from `data/real/iasc` and keeps each
@@ -215,4 +239,5 @@ set's counts in `data/real/trail_loss_budget4` (earlier runs in
 `faint_completeness10`); `trail_holdout.jl` reads `data/real/holdout` and
 keeps its counts in `data/real/trail_holdout`; `cluster_scale_test.jl`,
 which runs only at the commit that held the scaled grouping, in
-`data/real/cluster_scale`.
+`data/real/cluster_scale`; `trail_filter_test.jl` reads
+`data/real/trail_cap` and keeps its counts in `data/real/trail_filter`.
