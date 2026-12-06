@@ -223,8 +223,8 @@ the trail's midpoint, i.e. the object's mid-exposure position — with the
 group's summed flux. Wider groups are dropped. Single detections pass
 unchanged.
 
-Merging costs isolated objects almost nothing: on a typical difference
-image a lone object expects ~0.05 chance neighbours within 15 px.
+Merging costs isolated objects almost nothing: on a typical Pan-STARRS1
+difference image a lone object expects ~0.05 chance neighbours within 15 px.
 """
 function _merge_clusters(detections, radius::Real, max_extent::Real)
     n = length(detections)

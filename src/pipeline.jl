@@ -71,7 +71,9 @@ IASC/Pan-STARRS1 sets need:
   sequence ([`stack_difference`](@ref)): static sources cancel, so
   `threshold` can go much lower. Needs at least 3 frames. A fast object's
   trail is merged into one detection, satellite trails and saturated-star
-  residuals dropped (see [`_merge_clusters`](@ref)).
+  residuals dropped (see [`_merge_clusters`](@ref)): pieces within 3 FWHM
+  of one another are grouped, and a group wider than a trail at `max_speed`
+  over the frame's exposure, plus 2 FWHM, is dropped.
 - `subpixel_alignment` (difference path): align frames by fractional
   offsets, with interpolation (see [`stack_difference`](@ref)'s `subpixel`).
 - `min_speed` (pixels per day), `max_flux_ratio` and `max_residual`
@@ -120,7 +122,7 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
                        detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
                        trail_test::Bool=false)
     detections_per_frame, wcs_per_frame, timestamps, n_gated, astrometric_rms_px, trail = _detect_all_frames(
-        fits_paths; timestamp_key, threshold, box_size, aperture_radius,
+        fits_paths; timestamp_key, threshold, box_size, aperture_radius, max_speed,
         reference, psf_threshold, psf_min_separation, quality_max_std, plate_solve_api_key,
         photometric_outlier_threshold, mask_fill_values, difference_stack,
         refine_astrometry, reference_stars, min_sharpness, exptime_key, subpixel_alignment,
@@ -168,7 +170,7 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
                              exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                              subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
                              detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
-                             trail_test::Bool=false)
+                             trail_test::Bool=false, max_speed::Real=Inf)
     reference === nothing || !(mask_fill_values || difference_stack || refine_astrometry) ||
         throw(ArgumentError("mask_fill_values, difference_stack and refine_astrometry apply only " *
                             "without `reference` (the ZOGY path has its own registration and masks)"))
@@ -286,10 +288,16 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
     if difference_stack
         masks = all(isnothing, stacked_masks) ? nothing : stacked_masks
         differences, diff_masks = stack_difference(stacked_images, wcs_per_frame; masks, subpixel=subpixel_alignment)
+        fwhm = try
+            _measure_fwhm(stacked_images[1], something(stacked_masks[1], falses(size(stacked_images[1]))))
+        catch e
+            @warn "no PSF measured: trail pieces grouped at fixed scales, trail test skipped" exception = e
+            NaN
+        end
         # No gain: a mover's shot noise is negligible at the faint end this mode is for.
         per_frame = [_merge_clusters(detect_sources(diff; threshold, box_size, aperture_radius, mask=m, min_sharpness),
-                                     _CLUSTER_RADIUS, _MAX_TRAIL_EXTENT)
-                     for (diff, m) in zip(differences, diff_masks)]
+                                     _cluster_scales(fwhm, max_speed, t)...)
+                     for (diff, m, t) in zip(differences, diff_masks, exptimes)]
         detector_artifact_radius > 0 && (per_frame = _drop_detector_fixed(per_frame, detector_artifact_radius, timestamps))
         if isfinite(max_background_excess)
             per_frame = [_drop_on_bright_background(d, img, m, max_background_excess)
@@ -299,12 +307,6 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
             per_frame = [_drop_dipoles(d, diff, m, max_negative) for (d, diff, m) in zip(per_frame, differences, diff_masks)]
         end
         if trail_test && all(>(0), exptimes)
-            fwhm = try
-                _measure_fwhm(stacked_images[1], something(stacked_masks[1], falses(size(stacked_images[1]))))
-            catch e
-                @warn "trail test skipped: no PSF measured" exception = e
-                NaN
-            end
             isfinite(fwhm) && (trail = (differences=differences, masks=diff_masks, wcss=copy(wcs_per_frame), exptimes, fwhm))
         end
         append!(detections_per_frame, per_frame)
@@ -424,11 +426,17 @@ function _to_common_grid(detections_per_frame, wcs_per_frame)
     end
 end
 
-# Grouping radius and widest trail (pixels) for `_merge_clusters` on the
-# difference_stack path. 60 px is ~15" at PS1's scale: an object moving
-# ~1200"/h trails that far in a 45 s IASC exposure.
+# Grouping radius and widest trail (pixels) for `_merge_clusters` where the
+# FWHM, the exposure or the speed limit is not known.
 const _CLUSTER_RADIUS = 15.0
 const _MAX_TRAIL_EXTENT = 60.0
+
+# A trail's pieces lie a few FWHM apart; the longest trail is the fastest
+# object searched (`max_speed`, px/day) over the exposure (s), widened by the PSF.
+function _cluster_scales(fwhm, max_speed, exptime)
+    (isfinite(fwhm) && fwhm > 0 && isfinite(max_speed) && exptime > 0) || return (_CLUSTER_RADIUS, _MAX_TRAIL_EXTENT)
+    return (3fwhm, max_speed * exptime / 86400 + 2fwhm)
+end
 
 """
     _drop_detector_fixed(per_frame, radius, timestamps) -> Vector
