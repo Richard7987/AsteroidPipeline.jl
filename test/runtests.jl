@@ -556,6 +556,13 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
 
         @test isempty(link_candidates([frame1, frame2, frame3], timestamps; max_speed=0.1))
         @test_throws ArgumentError link_candidates([frame1, frame2], [0.0, 0.0])
+        # the grid lookup finds what a scan of the whole frame finds, ties included
+        grng = Xoshiro(5); field = Table(x=round.(rand(grng, 500) .* 100), y=round.(rand(grng, 500) .* 100))
+        grid = AsteroidPipeline._DetectionGrid(field, 2.0)
+        @test all(1:500) do _
+            px, py = 100rand(grng), 100rand(grng)
+            AsteroidPipeline._closest_detection(grid, px, py, 2.0) === AsteroidPipeline._closest_detection(field, px, py, 2.0)
+        end
 
         # velocity refit: frame 2's noisy position makes the 2-point seed miss
         # frame 5 by 2.33 px; only the least-squares refit recovers it.
