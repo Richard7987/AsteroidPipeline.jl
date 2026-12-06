@@ -102,6 +102,11 @@ from the version picker at the top right.
 
 **Fixed**
 
+- [`link_candidates`](@ref) finds the detection nearest a prediction on a
+  grid instead of scanning the whole frame: the same tracklets, 30 to 80
+  times faster with 500 to 2,000 detections a frame. With the speed limit
+  set from the field, ZTF's, near 20,000″/h, let almost every pair of
+  detections seed, and one set had not been linked in over an hour.
 - The trail test of [`run_pipeline`](@ref) takes a fraction of a second
   for a trail of any length. Its cost grew as the fourth power of the
   trail's length: on a Las Cumbres set of 200 s exposures, whose fastest

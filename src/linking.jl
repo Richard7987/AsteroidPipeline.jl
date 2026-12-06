@@ -54,6 +54,7 @@ function link_candidates(detections_per_frame, timestamps;
     nframes < 2 && return tracklets
 
     seen = Set{Vector{Point}}()
+    grids = [_DetectionGrid(d, match_radius) for d in detections_per_frame]
     # Seeds from frames 1 and 2 alone can only find objects present in both;
     # once min_frames allows a missing frame, any pair has to be able to seed.
     seed_pairs = min_frames >= nframes ? [(1, 2)] : [(a, b) for a in 1:nframes-1 for b in a+1:nframes]
@@ -77,13 +78,13 @@ function link_candidates(detections_per_frame, timestamps;
                     push!(tracklet, (frame=b, x=Float64(x2), y=Float64(y2)))
                 else
                     dt = timestamps[k] - timestamps[a]
-                    best = _closest_detection(detections_per_frame[k], x1 + vx * dt, y1 + vy * dt, match_radius)
+                    best = _closest_detection(grids[k], x1 + vx * dt, y1 + vy * dt, match_radius)
                     best === nothing || push!(tracklet, _point(k, best))
                 end
             end
 
             if length(tracklet) >= 3
-                refit = _refit_tracklet(tracklet, timestamps, detections_per_frame, match_radius, max_speed)
+                refit = _refit_tracklet(tracklet, timestamps, grids, match_radius, max_speed)
                 refit !== nothing && (tracklet = refit)
             end
 
@@ -143,6 +144,44 @@ function _closest_detection(detections, pred_x::Real, pred_y::Real, match_radius
         end
     end
     return best
+end
+
+# A frame's detections binned in cells of the match radius, so a lookup reads
+# the 3×3 cells around a prediction rather than the whole frame.
+struct _DetectionGrid{T}
+    detections::T
+    xy::Vector{Tuple{Float64,Float64}}
+    cell::Float64
+    cells::Dict{Tuple{Int,Int},Vector{Int}}
+end
+
+function _DetectionGrid(detections, cell::Real)
+    xy = [Tuple(Float64.(_position(d))) for d in detections]
+    c = max(Float64(cell), 1e-6)
+    cells = Dict{Tuple{Int,Int},Vector{Int}}()
+    for (i, (x, y)) in enumerate(xy)
+        push!(get!(cells, (floor(Int, x / c), floor(Int, y / c)), Int[]), i)
+    end
+    return _DetectionGrid(detections, xy, c, cells)
+end
+
+Base.eachindex(g::_DetectionGrid) = eachindex(g.detections)
+
+# The same detection as the linear scan: the last one, in table order, at the least distance.
+function _closest_detection(g::_DetectionGrid, pred_x::Real, pred_y::Real, match_radius::Real)
+    (abs(pred_x) < 1e15 && abs(pred_y) < 1e15) || return nothing
+    match_radius <= g.cell || return _closest_detection(g.detections, pred_x, pred_y, match_radius)
+    cx, cy = floor(Int, pred_x / g.cell), floor(Int, pred_y / g.cell)
+    best, best_dist = 0, Float64(match_radius)
+    for gx in cx-1:cx+1, gy in cy-1:cy+1
+        members = get(g.cells, (gx, gy), nothing)
+        members === nothing && continue
+        for i in members
+            dist = hypot(g.xy[i][1] - pred_x, g.xy[i][2] - pred_y)
+            (dist < best_dist || (dist == best_dist && i > best)) && ((best, best_dist) = (i, dist))
+        end
+    end
+    return best == 0 ? nothing : g.detections[best]
 end
 
 """
