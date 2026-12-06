@@ -70,9 +70,12 @@ How well it works, measured on real data, is in the
 |:--|:--|:--|
 | the app | `pipx install asteroidpipeline` | Python 3.11+ |
 | the library | `julia -e 'using Pkg; Pkg.add("AsteroidPipeline")'` | Julia 1.11+ |
+| the library from Python | `pip install "asteroidpipeline[api]"` | Python 3.11+ |
 
 The app carries the library inside it and sets up Julia by itself; install
-the library only to use it from your own code. Details:
+the library only to use it from your own code. From Python, the `api` extra
+runs it in the Python process:
+[Use it from Python](https://richard7987.github.io/AsteroidPipeline.jl/stable/guides/python). Details:
 [Installation](https://richard7987.github.io/AsteroidPipeline.jl/stable/installation).
 
 ### The app

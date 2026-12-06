@@ -59,6 +59,7 @@ makedocs(;
             "Variable stars and light curves" => "guides/variable-stars.md",
             "Measure completeness" => "guides/completeness.md",
             "Follow-up tools" => "guides/follow-up.md",
+            "Use it from Python" => "guides/python.md",
         ],
         "How it works" => [
             "The pipeline, step by step" => "concepts/pipeline.md",

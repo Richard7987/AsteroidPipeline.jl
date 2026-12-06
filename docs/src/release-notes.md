@@ -7,6 +7,12 @@ from the version picker at the top right.
 
 **Added**
 
+- [Use it from Python](guides/python.md): `pip install
+  "asteroidpipeline[api]"`, then `asteroidpipeline.analyze_set`, with the
+  candidates as a pandas DataFrame, and every other function through
+  `julia_module()`. The library runs in the Python process through juliacall,
+  installed from the copy inside the package.
+- The tests run on Windows and macOS as well as Linux.
 - [Validation: other tools on the same data](validation/comparison.md):
   [`link_nights`](@ref) against HelioLinC on the tracklets of the linking
   validation, and [`stack_search`](@ref) against KBMOD on the four fields of
