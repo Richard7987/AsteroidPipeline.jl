@@ -21,6 +21,11 @@ were met: 270 fast and 347 faint synthetic asteroids found with the test and
 without it, and the tracklets faster than 210″/h neither injected nor
 catalogued went from 7 to 2.
 
+Grouping a trail's pieces at scales set from each set's FWHM and exposure,
+instead of 15 and 60 px, was tried on four telescopes and not kept: on one
+crowded DECam set the tracklets neither injected nor catalogued went from
+1,489 to 3,907.
+
 ## 1. Method
 
 **Injection.** [`inject_movers`](@ref) adds 100 synthetic asteroids to each
@@ -140,6 +145,37 @@ test's, each searched with the test off and on. Declared before the run:
 No set found a synthetic asteroid fewer with the test. The run was stopped
 twice by restarts of the computer and resumed from each set's saved result.
 
+### The grouping of a trail's pieces, scaled to each set
+
+The detection step groups pieces within 15 px of one another and makes a
+group no wider than 60 px one detection, both set for Pan-STARRS1. Tried:
+the radius 3 FWHM and the widest group a trail at the fastest speed
+searched over the exposure, plus 2 FWHM; that is 16 to 225 px on the other
+telescopes' sets, and about 1,830 px on two Las Cumbres sets of 200 s
+exposures. On the 11 sets above and the 15 of [other
+telescopes](telescopes.md), each with 100 fast and 100 faint synthetic
+asteroids (there V L − 3 to L − 1 and L − 2 to L + 0.5, L the set's limit),
+declared before
+the run: at least 0.98 times as many found of each, and at most 2 more
+tracklets neither injected nor catalogued, on every instrument.
+
+| | fast, fixed → scaled | faint | neither injected nor catalogued | |
+|:--|--:|--:|--:|:--|
+| Pan-STARRS1, 11 sets | 283 → 280 | 400 → 401 | 27 → 27 | met |
+| Las Cumbres, 6 | 140 → 141 | 264 → 265 | 87 → 89 | met |
+| ZTF, 6 | 509 → 517 | 229 → 236 | 41 → 33 | met |
+| DECam, 3 | 19 → 22 | 146 → 150 | 1,502 → 3,920 | not met |
+
+All of DECam's rise is one set in the galactic bulge, 1,489 to 3,907,
+already too crowded for a median template. Where the widest group grows
+past 60 px, 145 fast synthetic asteroids were found fixed and 148 scaled,
+the 3 more on that set: wider groups did not find the long trails. The
+grouping stays at 15 and 60 px. Two slow steps came to light on the long
+exposures and are fixed: the trail test's fit, whose cost grew as the
+fourth power of the trail's length, and the linking's search for the
+nearest detection, slow where ZTF's speed limit lets almost every pair of
+detections seed.
+
 ## 4. Discussion
 
 The fast objects were not lost to detection, as had been assumed, but to a
@@ -153,9 +189,8 @@ By trail length, the objects found are 11 of 11 kept at under 1 FWHM, 79 of
 87 at 1–2, 112 of 138 at 2–4, 74 of 100 at 4–8 and 8 of 15 at 8–16. Most of
 the longer trails are never detected in enough frames: 116 of 509 at 4–8
 FWHM and 19 of 195 at 8–16. A search for trails as such, a filter matched
-to segments of each length and angle, is what would find them. The fixed
-grouping radius and widest trail of the detection step (15 and 60 pixels)
-are not yet set from the FWHM and the exposure.
+to segments of each length and angle, is what would find them. Grouping the pieces at scales set from the FWHM and the exposure did not
+find them either.
 
 **What it does not cover.** Synthetic trails are straight segments of
 constant brightness; real fast objects, near-Earth ones above all, may
@@ -170,6 +205,7 @@ its only independent check.
 julia --project=. examples/trail_loss_budget.jl
 julia --project=. examples/faint_completeness.jl
 julia --project=. examples/trail_holdout.jl
+julia --project=. examples/cluster_scale_test.jl ps1   # also ztf, lco, decam; at commit 7f08df2
 ```
 
 `trail_loss_budget.jl` reads the sets from `data/real/iasc` and keeps each
@@ -177,4 +213,6 @@ set's counts in `data/real/trail_loss_budget4` (earlier runs in
 `trail_loss_budget` to `trail_loss_budget3`); `faint_completeness.jl` in
 `data/real/faint_completeness11` (runs 9 and 10 in `faint_completeness9` and
 `faint_completeness10`); `trail_holdout.jl` reads `data/real/holdout` and
-keeps its counts in `data/real/trail_holdout`.
+keeps its counts in `data/real/trail_holdout`; `cluster_scale_test.jl`,
+which runs only at the commit that held the scaled grouping, in
+`data/real/cluster_scale`.
