@@ -7,6 +7,10 @@ from the version picker at the top right.
 
 **Added**
 
+- `examples/campaign_watch.jl`: a folder watched during a campaign, each set
+  analyzed as it arrives, with the ITF and digest2, its report written and
+  a line added to the day's summary
+  ([Analyze image sets](guides/image-sets.md#During-a-campaign)).
 - [`find_orb_fit`](@ref): an orbit from Find\_Orb, by Bill Gray, the planets
   integrated, with its uncertainties and an ephemeris, run through its
   command-line program `fo`. [`fit_orbit`](@ref) predicted the position 30

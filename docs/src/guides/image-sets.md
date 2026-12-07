@@ -68,6 +68,26 @@ XY45_p11                 no new objects                  0      1       4
 
 and writes each set's report next to it as `<set>_MPCReport.txt`.
 
+## During a campaign
+
+`examples/campaign_watch.jl` watches a folder and analyzes each set as it
+arrives, once it has finished copying, with the ITF and, if given, digest2:
+
+```sh
+julia --project=. examples/campaign_watch.jl ~/campaign F51 --digest2 ~/bin/digest2
+```
+
+```
+watching /home/me/campaign for F51, every 60 s
+02:05:00 XY15_p01                     no new objects       0 candidates (0 in the ITF), 2 known, 94 s
+02:08:55 XY25_p10.zip                 no new objects       0 candidates (0 in the ITF), 4 known, 72 s
+```
+
+Each set's report goes next to it, and one line per set to
+`campaign_<date>.tsv` in the folder, with the tracklets digest2 scores 65 or
+more as near-Earth objects. A set is analyzed once: the ones done are listed
+in `.campaign_watch` there. `--once` analyzes what is there and stops.
+
 ## Without the network, and the same again
 
 Every answer of Gaia DR3, SkyBoT and JPL's Small-Body Identification service
