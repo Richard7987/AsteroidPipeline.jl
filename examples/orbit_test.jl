@@ -23,6 +23,10 @@ fit's own 1-sigma uncertainty. Every arc is reported.
 
 The first run fetches the observations from the MPC (no authentication) into
 data/real/orbits; JPL Horizons is asked live.
+
+Run again on 2026-12-06, unchanged, after fit_orbit came to start its first
+orbits differently (2026-11-10): the same orbits within a few per cent, the
+uncertainty wider on some arcs; docs/src/validation/orbits.md reports this run.
 =#
 using AsteroidPipeline, HTTP, JSON, Printf, Statistics
 const P = AsteroidPipeline
