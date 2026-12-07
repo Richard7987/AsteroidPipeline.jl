@@ -4,5 +4,5 @@ Grouping tracklets from different nights ([Follow-up tools](../guides/follow-up.
 
 ```@autodocs
 Modules = [AsteroidPipeline]
-Pages = ["linking_multinight.jl", "orbit.jl"]
+Pages = ["linking_multinight.jl", "orbit.jl", "find_orb.jl"]
 ```

@@ -94,3 +94,23 @@ linked at all: its field has to be observed on two more nights, each within
 [`link_across_nights`](@ref), the earlier linker, extrapolates each tracklet
 in a straight line instead; it needs no orbit and no network, but its
 tolerance (5″ by default) has not been tested on real data.
+
+## A second orbit: Find_Orb
+
+[`find_orb_fit`](@ref) runs Bill Gray's [Find\_Orb](https://github.com/Bill-Gray/find_orb)
+on the same observations: an orbit with the planets integrated, from the
+program the community uses, to check [`fit_orbit`](@ref)'s two-body one
+against. Build its command-line program, `fo` (with its `lunar`, `jpl_eph` and
+`sat_code` libraries; `make install` puts its configuration in
+`~/.find_orb`), and name a JPL ephemeris such as DE440 in
+`~/.find_orb/environ.dat`.
+
+```julia
+r = find_orb_fit(candidates[candidates.id .== 3], "F51"; fo_path="bin/fo",
+                 ephemeris=(start=2461400.5, step=1.0, n=5))
+r.elements.a, r.sigma_elements.a, r.rms, r.ephemeris
+```
+
+It takes a tracklet's rows, or the 80-column MPC lines of one object from any
+stations. On 40 short arcs of real astrometry the two programs predicted the
+position 30 days on equally well: [Preliminary orbits](../validation/orbits.md).

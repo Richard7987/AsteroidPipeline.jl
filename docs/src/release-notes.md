@@ -7,6 +7,12 @@ from the version picker at the top right.
 
 **Added**
 
+- [`find_orb_fit`](@ref): an orbit from Find\_Orb, by Bill Gray, the planets
+  integrated, with its uncertainties and an ephemeris, run through its
+  command-line program `fo`. [`fit_orbit`](@ref) predicted the position 30
+  days on as well as Find\_Orb on the 40 arcs of
+  [Preliminary orbits](validation/orbits.md): medians of 37″, 15″ and 1.3″
+  from 3 nights, 10 days and 30 days, against 36″, 14″ and 1.2″.
 - [Use it from Python](guides/python.md): `pip install
   "asteroidpipeline[api]"`, then `asteroidpipeline.analyze_set`, with the
   candidates as a pandas DataFrame, and every other function through
@@ -36,6 +42,10 @@ from the version picker at the top right.
 
 **Changed**
 
+- [Preliminary orbits](validation/orbits.md) measured again with the
+  current [`fit_orbit`](@ref): the same orbits, with wider uncertainties on
+  some arcs since first orbits are started differently (2026-11-10); every
+  prediction 30 days on now within 2σ, where one was beyond.
 - [`stack_search`](@ref) leaves out a track within its matched filter's
   reach of a masked pixel (3σ of the PSF, 1.27 FWHM) instead of within
   3 FWHM, which on some Pan-STARRS1 sets left a third of the field
