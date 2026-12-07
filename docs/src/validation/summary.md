@@ -38,7 +38,7 @@ images, or synthetic asteroids added to real images.
 | How many false candidates? | 31 tracklets to look at across the 9 good sets (5,548 for 6 at first, 98 before the dipole test); 12 not identified across 20 sets (150 before the frames were fitted together, 79 before the dipole test) | Pan-STARRS1 |
 | Are damaged sets recognised? | the one damaged set flagged; none of the other nine | Pan-STARRS1 |
 | Variable stars? | all 3 confirmed variables found; 0.6–2% of constant stars flagged | ZTF |
-| Orbits? | semi-major axis within a median 4.8% from 3 nights, 0.03% from 30 days; 39 of 40 predictions 30 days ahead within 2σ | MPC astrometry |
+| Orbits? | semi-major axis within a median 4.5% from 3 nights, 0.03% from 30 days; 40 of 40 predictions 30 days ahead within 2σ; as good as Find_Orb, which integrates the planets, from the same arcs | MPC astrometry |
 | Tracklets linked across nights? | every tracklet of the 47 objects seen on 3 nights or more, none wrong, with or without 969 false tracklets; on 2 nights, 168 wrong among false tracklets | MPC astrometry |
 | Were the candidates reported already? | 2 of the 5 unidentified on 19 campaign sets, by Pan-STARRS itself in the same exposures, 0.10–0.21″ from ours | Pan-STARRS1, the MPC's ITF |
 | Near-Earth by digest2? | 25 of 26 catalogued main-belt and Mars-crossing asteroids below 65, the NEO Confirmation Page's threshold; one Mars-crosser at 98 | Pan-STARRS1, 18 campaign sets |
@@ -65,7 +65,7 @@ Most results are counts from a few dozen objects. Their 95% intervals
 | synthetic asteroids V 22.0–22.5 found, frame by frame and with stacking ([How faint](faint.md)) | 11 and 79 of 242 | 3–8% and 27–39% |
 | half the synthetic asteroids found, frame by frame and with stacking ([How faint](faint.md)) | V 21.34 and 21.95 | V 21.14–21.64 and 21.78–22.17 (sets resampled) |
 | confirmed variable stars found ([A variable star](variable-star.md)) | 3 of 3 | 44–100% |
-| predictions 30 days ahead within 2σ ([Orbits](orbits.md)) | 39 of 40 | 87–100% |
+| predictions 30 days ahead within 2σ ([Orbits](orbits.md)) | 40 of 40 | 91–100% |
 | objects on 3 nights or more linked whole, none wrong ([Linking](linking.md)) | 47 of 47 | 92–100% |
 | unidentified tracklets already in the ITF ([ITF](itf.md)) | 2 of 5 | 12–77% |
 | catalogued asteroids, not near-Earth, below digest2's 65 ([digest2](digest2.md)) | 25 of 26 | 81–99% |
