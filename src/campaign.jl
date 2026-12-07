@@ -234,7 +234,7 @@ The header lines of an MPC 80-column report, in the order Astrometrica writes
 them: `COD` first (IASC's portal rejects a report that doesn't start with
 it), then `CON`, `OBS`, `MEA`, `TEL`, `ACK`, `NET` — each only if given.
 Accented letters are written in TeX notation, as the MPC asks of names
-(`Olguín` becomes `Olgu\\'{i}n`).
+(`Pérez` becomes `P\\'{e}rez`).
 """
 function mpc_report_header(code::AbstractString; observers::AbstractString="", measurers::AbstractString="",
                            telescope::AbstractString="", net::AbstractString="", contact::AbstractString="",
