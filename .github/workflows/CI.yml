@@ -82,6 +82,25 @@ jobs:
           git -C "$RUNNER_TEMP/digest2" checkout -q d324a4816fc49e9c7624335a6aa5499d7fdf3b9a
           make -s -C "$RUNNER_TEMP/digest2/digest2" CFLAGS="-std=c99 -D_GNU_SOURCE -O2 -pthread -I/usr/include/libxml2"
           echo "DIGEST2_PATH=$RUNNER_TEMP/digest2/digest2/digest2" >> "$GITHUB_ENV"
+      # Find_Orb's fo, for find_orb_fit's tests: its four repositories at fixed
+      # commits, installed under its own HOME (it keeps its settings in ~/.find_orb)
+      - name: Build Find_Orb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq libncurses-dev zlib1g-dev
+          export HOME="$RUNNER_TEMP/fo-home" && mkdir -p "$HOME"
+          for r in lunar:110ab53 jpl_eph:a73f25e sat_code:2814ea0 find_orb:dc55f7c; do
+            git clone -q "https://github.com/Bill-Gray/${r%%:*}.git" "$RUNNER_TEMP/${r%%:*}"
+            git -C "$RUNNER_TEMP/${r%%:*}" checkout -q "${r##*:}"
+          done
+          make -s -C "$RUNNER_TEMP/lunar" && make -s -C "$RUNNER_TEMP/lunar" install
+          make -s -C "$RUNNER_TEMP/jpl_eph" && make -s -C "$RUNNER_TEMP/jpl_eph" install
+          make -s -C "$RUNNER_TEMP/lunar" integrat
+          make -s -C "$RUNNER_TEMP/sat_code" && make -s -C "$RUNNER_TEMP/sat_code" install
+          make -s -C "$RUNNER_TEMP/find_orb" install
+          ln -s "$RUNNER_TEMP/.find_orb" "$HOME/.find_orb"
+          echo "FIND_ORB_PATH=$HOME/bin/fo" >> "$GITHUB_ENV"
+          echo "FIND_ORB_HOME=$HOME" >> "$GITHUB_ENV"
       # the catalogue services queried live once, on the newest release, so a
       # change in their answers is seen; recorded answers on the other
       - uses: julia-actions/julia-runtest@v1
