@@ -3048,6 +3048,47 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         end
     end
 
+    @testset "find_orb_fit" begin
+        # Find_Orb is an external program: the fit is tested where it is installed
+        @test_throws ArgumentError find_orb_fit(["x"]; fo_path="not-a-real-fo")
+        fo = get(ENV, "FIND_ORB_PATH", "")
+        if isempty(fo)
+            @test_skip "Find_Orb not installed"
+        else
+            # (1000), the MPC's observations of 2024 January 3-10
+            lines = [
+                "01000         C2024 01 03.61284410 35 39.530+09 43 05.74         15.61oV~7dRDT05",
+                "01000         C2024 01 03.63513510 35 39.240+09 43 00.88         15.69oV~7dRDT05",
+                "01000         C2024 01 03.63910510 35 39.187+09 43 00.05         15.71oV~7dRDT05",
+                "01000         C2024 01 03.66485810 35 38.844+09 42 54.43         15.63oV~7dRDT05",
+                "01000         C2024 01 05.44182510 35 15.962+09 36 38.48         15.68oV~7h5xT08",
+                "01000         C2024 01 05.44373410 35 15.948+09 36 37.94         15.65oV~7h5xT08",
+                "01000         C2024 01 05.44665810 35 15.910+09 36 37.44         15.62oV~7h5xT08",
+                "01000         C2024 01 05.48267710 35 15.346+09 36 30.13         15.51oV~7h5xT08",
+                "01000         C2024 01 06.29313410 35 03.168+09 33 46.55         15.38oV~7h5xW68",
+                "01000         C2024 01 06.31406010 35 02.803+09 33 42.26         15.35oV~7h5xW68",
+                "01000         C2024 01 06.31587510 35 02.772+09 33 41.90         15.35oV~7h5xW68",
+                "01000         C2024 01 06.33729710 35 02.419+09 33 37.73         15.31oV~7h5xW68",
+                "01000         C2024 01 07.44389010 34 44.462+09 29 53.12         15.54oV~7h5xT05",
+                "01000         C2024 01 07.44663010 34 44.414+09 29 52.62         15.49oV~7h5xT05",
+                "01000         C2024 01 07.48201410 34 43.766+09 29 45.78         15.36oV~7h5xT05",
+                "01000         C2024 01 07.48482010 34 43.716+09 29 45.17         15.35oV~7h5xT05",
+                "01000         C2024 01 09.10352810 34 13.723+09 24 31.63         15.85cW~9DQnM01",
+                "01000         C2024 01 09.12205310 34 13.333+09 24 28.09         15.93cW~9DQnM01",
+                "01000         C2024 01 09.14057710 34 12.964+09 24 24.44         16.30cW~9DQnM01",
+                "01000         C2024 01 10.22391910 33 51.125+09 21 05.90         15.31oV~7h5xW68"
+            ]
+            r = find_orb_fit(lines; fo_path=fo, config_home=get(ENV, "FIND_ORB_HOME", homedir()),
+                             ephemeris=(start=2460349.7239, step=1 / 86400, n=1))
+            @test r.elements.a ≈ 3.170 atol = 0.03          # JPL's, 2024 January 10
+            @test r.n_used == r.n_obs == 20 && r.rms < 0.5
+            @test occursin("Merc-Pluto", r.perturbers)
+            @test only(r.ephemeris.jd) ≈ 2460349.7239 atol = 1e-4
+            @test only(r.ephemeris.sigma_pos) > 0
+            @test_throws ArgumentError find_orb_fit(lines[1:2]; fo_path=fo)
+        end
+    end
+
     @testset "link_across_nights" begin
         T0 = 2451545.0
         RATE_RA, RATE_DEC = 33.83, 18.0  # arcsec/day, in the tangent plane around (150,20)
