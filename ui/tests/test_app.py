@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
@@ -245,7 +246,7 @@ def test_a_damaged_index_closes_nothing():
 @pytest.mark.parametrize("encoding", ["utf-8", "latin-1"])
 def test_the_check_reads_accents_in_either_encoding(tmp_path, encoding):
     path = tmp_path / "report.txt"
-    path.write_text("COD F51\nOBS L. Olguín\n", encoding=encoding)
+    path.write_bytes("COD F51\nOBS L. Olguín\n".encode(encoding))   # write_text would write CRLF on Windows
 
     async def scenario(app, pilot):
         app.push_screen(CheckScreen(None))
@@ -400,6 +401,7 @@ def test_same_track_across_ra_zero():
     assert not sets.same_track(a, [{"epoch": 2460001.5, "ra": 359.9999, "dec": 0.0}])
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="wl-copy and xclip, stood in for by shell scripts, are Linux tools")
 def test_the_clipboard_tries_the_next_tool(tmp_path, monkeypatch):
     (tmp_path / "wl-copy").write_text("#!/bin/sh\nexit 1\n")
     (tmp_path / "xclip").write_text(f"#!/bin/sh\ncat > {tmp_path}/got\n")
