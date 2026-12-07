@@ -440,7 +440,7 @@ from the version picker at the top right.
     the app or stop its set-up; `wl-copy` failing falls back on the next
     clipboard tool; `.ZIP` in capitals is found.
 - MPC reports: accented letters in the header are written in TeX notation
-  (`Olgu\\'{i}n`), as the MPC asks of names, and
+  (`P\\'{e}rez`), as the MPC asks of names, and
   [`check_mpc_report`](@ref) warns of them and corrects them.
 - [`extract_set`](@ref) and [`analyze_set`](@ref) took the hidden files macOS
   writes beside each file it zips (`._frame.fits`) for frames, and a set

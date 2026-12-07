@@ -246,12 +246,12 @@ def test_a_damaged_index_closes_nothing():
 @pytest.mark.parametrize("encoding", ["utf-8", "latin-1"])
 def test_the_check_reads_accents_in_either_encoding(tmp_path, encoding):
     path = tmp_path / "report.txt"
-    path.write_bytes("COD F51\nOBS L. Olguín\n".encode(encoding))   # write_text would write CRLF on Windows
+    path.write_bytes("COD F51\nOBS J. Pérez\n".encode(encoding))   # write_text would write CRLF on Windows
 
     async def scenario(app, pilot):
         app.push_screen(CheckScreen(None))
         await pilot.pause(0.3)
-        assert app.screen.cleaned == "COD F51\nOBS L. Olguín\n"
+        assert app.screen.cleaned == "COD F51\nOBS J. Pérez\n"
 
     run(scenario, report_to_check=str(path))
 
