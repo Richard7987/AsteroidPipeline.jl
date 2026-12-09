@@ -5,6 +5,8 @@ from the version picker at the top right.
 
 ## Unreleased
 
+## 1.8.0 — 2026-12-09
+
 **Added**
 
 - `examples/campaign_watch.jl`: a folder watched during a campaign, each set
