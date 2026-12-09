@@ -18,6 +18,15 @@ object is a near-Earth object by its MPC orbit (perihelion q < 1.3 au);
 how many of those that are not score 65 or more, the score at which the
 MPC posts a tracklet to its NEO Confirmation Page. For every unidentified
 tracklet, its scores.
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+with digest2 v1.0.0 built again from mpc-public at 426d4b1 (2026-12-08);
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
 =#
 using AsteroidPipeline, Printf, Statistics
 

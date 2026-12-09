@@ -48,7 +48,14 @@ above is wrong in one point: the photometry's aperture is 5 px, not the
 FWHM. Same sets, seeds and settings. Expected: the criteria above met again;
 more synthetic asteroids found than in the third run (423, 423, 420) and no
 more than in the second (589, 587, 583). Cache data/real/dipole_test4.
-=#
+
+Run again at version 1.8.0 (2026-12-09), unchanged, into a cache of its own
+(dipole_test5): since the run reported, the search's defaults changed (the speed
+searched is set by the field and the sequence, with a test of the trail a
+fast tracklet must leave; the stacked search scores a track near a mask on
+the other frames, and its threshold is measured on the scrambled tracks
+that pass its tests; the FWHM, the trail test and the linking were made
+faster with the same results). The expectations are not changed.=#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
@@ -56,7 +63,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const LEFT_OUT = ("XY14_p10", "XY73_p00")
 const LIMITS = (Inf, 8.0, 6.0)
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test4")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test5")
 
 orbits = read_mpcorb(download_mpcorb())
 mkpath(CACHE)

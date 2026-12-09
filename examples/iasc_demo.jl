@@ -41,6 +41,14 @@ regression tests (see the Investigation Log):
   is a general real-FITS-data concern, not specific to any one frame
   here, so it's handled as a preprocessing step below, before any frame
   reaches `run_pipeline`.
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
 =#
 using AsteroidPipeline
 using FITSIO, Statistics, Printf, Dates

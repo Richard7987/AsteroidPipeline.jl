@@ -17,6 +17,14 @@ Measured. The unidentified tracklets, and those itf_check finds in the ITF
 each, the ITF tracklet, its station, the distance and how far in time each
 ITF observation is from the nearest of the set's exposures (the same
 exposure, reported by Pan-STARRS itself, is seconds away).
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
 =#
 using AsteroidPipeline, Printf, Statistics
 

@@ -47,6 +47,14 @@ run's 277 found and 9 other: met if all three hold:
 
 Result: 326 found (1.18 times, not met); 13 other, 7 not catalogued (not
 met); no set fewer (met). SkyBoT failed during the run: MPCORB only.
+
+Run again at version 1.8.0 (2026-12-09), unchanged, into a cache of its own
+(stack_holdout3): since the run reported, the search's defaults changed (the speed
+searched is set by the field and the sequence, with a test of the trail a
+fast tracklet must leave; the stacked search scores a track near a mask on
+the other frames, and its threshold is measured on the scrambled tracks
+that pass its tests; the FWHM, the trail test and the linking were made
+faster with the same results). The expectations are not changed.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, TypedTables
 const P = AsteroidPipeline
@@ -54,7 +62,7 @@ const P = AsteroidPipeline
 const SETS = ["XY02_p00", "XY04_p01", "XY04_p10", "XY04_p11", "XY05_p00", "XY05_p01",
               "XY55_p00", "XY55_p01", "XY55_p10", "XY55_p11", "XY75_p01", "XY75_p10"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "holdout")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_holdout2")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "stack_holdout3")
 const FIRST = joinpath(@__DIR__, "..", "data", "real", "stack_holdout")
 const CAPTURED = Ref{Any}(nothing)
 

@@ -26,6 +26,14 @@ sequentially); this only has to happen once, not once per science frame.
 Spread across worker processes below via build_reference's `workers`
 keyword — a real, measured 3.21x on this exact dataset (951s -> 296s,
 8 worker processes; see the Investigation Log's Design refinements page).
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
 =#
 using AsteroidPipeline
 using Distributed
