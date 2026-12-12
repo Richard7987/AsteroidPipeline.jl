@@ -199,6 +199,10 @@ is too short to test is dropped. Declared before running, against the
 seventh run, on each instrument: no more than 1 unidentified tracklet more
 per set on average, and with stacking at least 98% as many injected
 asteroids found as at 1.8.0 (telescope_test8).
+Result: ZTF 0.3 and Las Cumbres 1.2 unidentified per set, met; DECam
+227.0, not met (its z set 679: there the trails are long enough to test,
+and pass; see trail_test_diag.jl). With stacking 230, 275 and 147
+synthetic asteroids found, against 230, 270 and 147 at 1.8.0: met.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
