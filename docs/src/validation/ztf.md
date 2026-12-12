@@ -43,6 +43,12 @@ Tracklets were cross-matched against SkyBoT. ZOGY's significance map,
 | undifferenced | 133 | 2 of 2 |
 | ZOGY | 667 | 2 of 2, at the same positions |
 
+Run again at version 1.8.0 (`examples/real_data_demo.jl`), the same
+frames: 124 tracklets undifferenced and 354 with ZOGY, 2 of 2 catalogued
+asteroids in each, the clouded frame again left out (`std(S_corr)` 2.03).
+Which of the changes since (the FWHM measured with moments matched to
+each star among them) moved the counts was not looked into.
+
 Five errors surfaced and were fixed, each with a regression test:
 
 | Error | Effect on real data |

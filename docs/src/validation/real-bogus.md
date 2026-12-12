@@ -180,6 +180,13 @@ star and faint tests became defaults and the candidates' photometry
 changed, and the fall was not traced to one of them: on these fields the
 dipole test now takes out 5 tracklets where it took out 68.
 
+Run again at version 1.8.0 and again with `max_untrailed_speed`, declared
+before each with the same expectations: the same counts on every set,
+452, 23 and 4 at 6σ. This test builds its settings from the pixel scale
+alone, without the frames' size and times, so it still searches up to
+210″/h: of 1.8.0's changes it measures the trail test and the stacked
+search's threshold (no stacking here), not the faster speeds.
+
 ### With stacking, and the other validations
 
 [`stack_search`](@ref) takes the same `max_negative`, for a track with such a

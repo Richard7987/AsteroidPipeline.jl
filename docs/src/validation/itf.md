@@ -8,10 +8,9 @@ already in the MPC's Isolated Tracklet File (ITF): reported by Pan-STARRS's
 own pipeline, in 3 of the 4 exposures each, 0.10–0.21″ from our positions.
 IASC rejects such a tracklet as a duplicate. The other 3 were not reported.
 
-Not run again since the FWHM came to be measured with moments matched to
-each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
-which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
-([How faint](faint.md)).
+These numbers are with the FWHM of a 7×7 px box, which held it to about
+4.5 px, and the ITF of 2026-11-11. Run again at version 1.8.0 with the ITF
+of 2026-12-09 (section 3): 10 unidentified tracklets, 1 in the ITF.
 
 ## 1. Method
 
@@ -45,6 +44,14 @@ Declared before running, in `examples/itf_test.jl`:
 Every ITF observation matched is from the same exposure as one of the set's,
 to the second: Pan-STARRS's own report of the same object. The set
 XY73_p00 was marked unreliable and not searched.
+
+At version 1.8.0, with the FWHM measured, stacking's new threshold and the
+ITF of 2026-12-09: 10 unidentified tracklets, one each on XY02_p00,
+XY04_p01, XY04_p11, XY05_p00, XY05_p01, XY45_p01, XY45_p10, XY55_p11,
+XY72_p01 and XY73_p01. XY45_p10's is again P12r043, 0.11–0.21″ from its
+motion. XY75_p01 now has no unidentified tracklet and 1 catalogued
+asteroid; whether it is P12rfge, since linked, was not checked. XY55_p01's
+unidentified tracklet is now none, with 6 catalogued asteroids.
 
 ## 4. Discussion
 

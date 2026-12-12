@@ -5,6 +5,31 @@ from the version picker at the top right.
 
 ## Unreleased
 
+**Fixed**
+
+- A tracklet faster than ~210″/h whose trail is too short to test is
+  dropped (`max_untrailed_speed` of [`pipeline_config`](@ref)). Version
+  1.8.0 searched faster speeds and tested their trails, but on short
+  exposures the trail was too short for the test, which let them through:
+  on Las Cumbres' AD Leonis set, 16 of its 17 unidentified tracklets.
+  Las Cumbres went from 3.8 unidentified tracklets per set to 1.2, as many
+  synthetic asteroids found ([Other telescopes](validation/telescopes.md)).
+
+**Validation**
+
+- Every validation was run again at version 1.8.0, and each page gives the
+  new results beside the old. With the FWHM measured and the stacked
+  search's new threshold, stacking found 105 of 320 synthetic asteroids on
+  the four fields where frame by frame found 48, and half were found at
+  V 21.88 with stacking on the 12 sets kept aside (21.27 before). DECam's
+  set in the galactic bulge left 679 unidentified tracklets, where it left
+  110 before 1.8.0 searched faster speeds: its star residuals pass the trail
+  test, and this is not fixed. Three unidentified tracklets on IASC's
+  October 2026 sets scored 65 or more with digest2 and have not been looked
+  at. `dipole_test.jl` builds its settings without the frames' size and times,
+  so it does not measure the faster speeds, and `injection_test.jl` builds
+  its own without the trail test, so it does not measure the fix above.
+
 ## 1.8.0 — 2026-12-09
 
 **Added**

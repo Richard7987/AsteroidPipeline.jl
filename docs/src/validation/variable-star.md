@@ -42,6 +42,12 @@ target is far brighter than that.
 | matched to VSX variables | 2, including the target, at 1.7″ |
 | period from this night | 0.5 d, false-alarm probability ≈ 0 (catalogued: 0.322 d) |
 
+Run again at version 1.8.0 (`examples/variable_star_demo.jl`), the same
+frames: 290 detections, 10 variable candidates, 1 matched to VSX, the
+target, at 1.7″; the period again 0.5 d. Fewer detections and candidates
+than above; which change since moved them (the FWHM, now measured with
+moments matched to each star, sets the aperture) was not looked into.
+
 ![False-positive rate and the variables' significance, against the systematic error allowed](../assets/systematic-error-floor-sweep.png)
 
 | Systematic error allowed | 0% | 1% | 2% | **3%** | 5% |

@@ -49,6 +49,16 @@ most downloads made in parallel (HTTP 503): they are made one at a time.
 Exposures are those available; IRSA had no image for 61 of the predicted ones.
 The errors are the fit's formal ones, smaller than the real uncertainty.
 
+Run again at version 1.8.0, with the FWHM measured with moments matched to
+each star, the same objects and exposures (63 images now gave IRSA's HTTP
+404 and were not fetched; the measurements per object are the same):
+Achilles and Mentor recovered as before, Ida and Kleopatra too few. The
+others changed, none recovered: Priamus's Fourier period is now 6.8615 h,
+0.015% from the published one, so its doubled period, the one the rule
+compares, is 13.7230 h (100% off); Agamemnon 7.8074 h (18% off), Ivar
+8.7221 h (82%), Ganymed 6.3309 h (39%, as before). By the rule declared it
+is not recovered, though the Fourier period itself is the published one.
+
 ## 4. Discussion
 
 **The failures.** In frequency, Priamus's fitted period lies 2.998 cycles a day

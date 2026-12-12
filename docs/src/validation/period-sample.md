@@ -13,6 +13,7 @@ magnitudes shuffled among its epochs, 3 of the 29 land within the same 1% by
 chance. The recoveries are well above that rate, but a period from one season
 of survey data remains a candidate to check, and which of a period and its half
 is the true one, these data don't say.
+At version 1.8.0, 14 of the 29, and 2 of the shuffled (section 4).
 
 ## 1. Declared before measuring
 
@@ -136,6 +137,21 @@ amplitude and scatter, is in [`rotation-sample.csv`](../assets/rotation-sample.c
 | Control, shuffled | 3 of 29 | 2 | 24 | |
 
 (2674) Pandarus: of 32 exposures, 2 measurements were left, too few for the fit.
+
+Run again at version 1.8.0, with the FWHM measured with moments matched to
+each star (it sets the photometry's aperture), the same objects, frames
+and seed, the results kept before set aside:
+
+| | Recovered (P or P/2) | Daily alias | Other | Not measured |
+|:--|:--|:--|:--|:--|
+| near-Earth | 4 of 10 (1 + 3) | 1 | 5 | 0 |
+| Jupiter trojan | 3 of 9 (1 + 2) | 1 | 5 | 1 |
+| main belt | 7 of 10 (6 + 1) | 3 | 0 | 0 |
+| **All** | **14 of 29** (8 + 6) | **5** | **10** | **1** |
+| Control, shuffled | 2 of 29 | 3 | 24 | |
+
+Three main-belt objects changed: (1631) Kopff from other to P, (5740)
+Toutoumi from P/2 to P, (4952) Kibeshigemaro from other to a daily alias.
 
 ## 5. Discussion
 

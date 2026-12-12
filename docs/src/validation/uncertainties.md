@@ -148,6 +148,13 @@ All met. The synthetic asteroids' position errors are larger than in the
 fourth run (a median 0.045″ against 0.026″), now that they are as wide as
 the stars, and their deviation is 1.20 where it was 0.91.
 
+**At version 1.8.0**, with its search defaults (faster speeds, the trail
+test, the stacked search's new threshold), same sets, seeds and
+expectations: 1,906 points, 157 more, nearly all from stacking. Positions
+1.17 (robust 0.89), 72% / 93%; magnitudes 1.13 (robust 1.02), 64% / 93%,
+0.2% beyond 5; by brightness 1.22, 0.99 and 0.97, and 0.93 on the 288
+stacked points. All met.
+
 ## 3. Catalogued asteroids
 
 **Design**, declared before running (`examples/known_astrometry_test.jl`):
@@ -184,6 +191,12 @@ used instead; 2019 UA185 again left out:
 
 Met: over the 11 sets' means, +0.042 ± 0.044″ in RA and −0.010 ± 0.012″ in
 Dec, and the numbered asteroids' deviation is 1.06.
+
+At version 1.8.0, same expectations: the 45 numbered points the same,
+1.06 (robust 1.02); 59 unnumbered points of 16 asteroids, 1.26 (robust
+0.98), 66% / 92%; over the sets' means +0.023 ± 0.022″ in RA and
+−0.000 ± 0.012″ in Dec. Met. 2019 UA185 was 10° off again and is now
+left out by the script.
 
 ## 4. What it means
 
