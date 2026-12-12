@@ -17,6 +17,11 @@ from the version picker at the top right.
 
 **Validation**
 
+- [How faint](validation/faint.md): two other scores for the stacked
+  search (the frames summed but the brightest; the same with every frame at
+  1σ or more) found 39 and 84 synthetic asteroids where the faintest
+  frame's score finds 354, and a test of the frames' spread would add an
+  estimated 5. None was kept; half found at V 22.2 is not reached.
 - Every validation was run again at version 1.8.0, and each page gives the
   new results beside the old. With the FWHM measured and the stacked
   search's new threshold, stacking found 105 of 320 synthetic asteroids on
