@@ -429,6 +429,33 @@ must fit that trail at least as well as a point source), every set found
 the same synthetic asteroids again, and the tracklets neither injected nor
 catalogued were 9, none of them fast.
 
+### After 1.8.0: what holds the threshold
+
+The goal was half found at V 22.2 with stacking. Two changes to the
+score were tried, each as a temporary change to [`stack_search`](@ref), on
+these 11 sets' saved stacked-search inputs, the search otherwise as it is (before: 354 synthetic
+asteroids found, 31 other tracklets):
+
+| Score | Synthetic found | Other |
+|:--|--:|--:|
+| the faintest frame times √N (as it is) | 354 | 31 |
+| the frames summed but the brightest, over √(N−1) | 39 | 9 |
+| the same, every frame at 1σ or more | 84 | 18 |
+
+With the summed scores the threshold rose up to 30 times (318 on
+`XY15_p01` against 9.5): on scrambled orders, two or three frames'
+residuals summed reach far above what the faintest frame lets through. The
+best scrambled tracks that pass the tests (`examples/stack_threshold_diag.jl`)
+are not stars' residuals: 1 of the 66 best lies on a Gaia star in every
+frame. Many have one frame far brighter than the others (34 to 1,064σ),
+which a test of the frames' spread could leave out; but over tracks
+scoring 7 or more, such a test (highest less lowest at most 4 plus the
+median) would have found an estimated 363 synthetic asteroids instead of
+358, with 70 other tracks instead of 67: the threshold is held by tracks
+of even light. None was kept. With four frames, the faintest frame's score
+is what keeps the noise down; to go deeper takes more frames, or a deep
+reference.
+
 ## 4. Discussion
 
 **Against IASC.** Miller et al. (2024) give Pan-STARRS's pipeline a limit of
