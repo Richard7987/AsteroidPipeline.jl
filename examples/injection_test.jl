@@ -29,6 +29,9 @@ Run again with max_untrailed_speed (2026-12-11): a tracklet faster than
 210"/h whose trail is too short to test is dropped. Declared before
 running: in each speed bin of each set, at most 2 fewer recovered than at
 1.8.0.
+Result: the same in every bin, as it had to be: this test builds its own
+settings (iasc_config), without the trail test, so it does not measure
+that change. Found after running.
 =#
 using AsteroidPipeline
 using FITSIO, Statistics, Printf, Random
