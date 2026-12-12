@@ -92,6 +92,9 @@ IASC/Pan-STARRS1 sets need:
 - `trail_test` (difference path): drop a tracklet whose speed trails it by 2
   FWHM or more in an exposure (`exptime_key`) but whose light fits a point
   source better than that trail (see [`_trail_consistent`](@ref)).
+- `max_untrailed_speed` (pixels per day; with `trail_test`): drop a tracklet
+  faster than this whose trail is too short to test, or that has no
+  difference images to test it in.
 - `min_sharpness`: drop single-pixel spikes — cosmic rays, hot pixels —
   at detection (see [`detect_sources`](@ref)); `0.3` on IASC data.
 
@@ -118,7 +121,7 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
                        min_sharpness::Real=-Inf, exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                        subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
                        detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
-                       trail_test::Bool=false)
+                       trail_test::Bool=false, max_untrailed_speed::Real=Inf)
     detections_per_frame, wcs_per_frame, timestamps, n_gated, astrometric_rms_px, trail = _detect_all_frames(
         fits_paths; timestamp_key, threshold, box_size, aperture_radius,
         reference, psf_threshold, psf_min_separation, quality_max_std, plate_solve_api_key,
@@ -133,7 +136,11 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
     isfinite(astrometric_rms_px) && (max_residual = max(max_residual, min(3 * astrometric_rms_px, 2.0)))
     tracklets = _filter_tracklets(tracklets, detections_per_frame, timestamps; min_speed, max_flux_ratio, max_residual,
                                   min_frames=effective_min_frames)
-    trail === nothing || (tracklets = filter(t -> _trail_consistent(t, timestamps, wcs_per_frame[1], trail), tracklets))
+    if trail !== nothing
+        tracklets = filter(t -> _trail_consistent(t, timestamps, wcs_per_frame[1], trail; max_untrailed_speed), tracklets)
+    elseif trail_test
+        tracklets = filter(t -> _speed(t, timestamps) <= max_untrailed_speed, tracklets)
+    end
     return astrometric_calibrate(tracklets, wcs_per_frame, timestamps)
 end
 
@@ -504,7 +511,7 @@ function _drop_dipoles(detections, difference, mask, max_negative::Real)
 end
 
 """
-    _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length=2.0) -> Bool
+    _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length=2.0, max_untrailed_speed=Inf) -> Bool
 
 Whether a tracklet's light looks like the trail its own speed draws in
 each exposure. Its speed and exposure times give the trail's length and
@@ -512,16 +519,17 @@ direction in every frame; if that length is at least `min_length` FWHM,
 the normalized differences (`trail.differences`, each frame's own grid)
 must fit a trail of that length, summed over the tracklet's frames, at
 least as well as a point source at the detections: a real fast object
-trails, a chance alignment of point-like peaks does not. `trail` holds
+trails, a chance alignment of point-like peaks does not. Shorter, it passes
+only if its speed is at most `max_untrailed_speed` (px/day). `trail` holds
 `differences`, `masks`, `wcss`, `exptimes` (s) and `fwhm` (px);
 `tracklet`'s points are on `first_wcs`'s grid.
 """
-function _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length::Real=2.0)
+function _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length::Real=2.0, max_untrailed_speed::Real=Inf)
     ts = [timestamps[p.frame] for p in tracklet]
     _, vx = _linfit(ts, [p.x for p in tracklet])
     _, vy = _linfit(ts, [p.y for p in tracklet])
     lengths = [hypot(vx, vy) * trail.exptimes[p.frame] / 86400 for p in tracklet]
-    median(lengths) >= min_length * trail.fwhm || return true
+    median(lengths) >= min_length * trail.fwhm || return hypot(vx, vy) <= max_untrailed_speed
     σ = trail.fwhm / (2 * sqrt(2 * log(2)))
     point = zeros(2); trailed = zeros(2)              # summed (m·d, m·m) of each model
     for (p, len) in zip(tracklet, lengths)
@@ -536,6 +544,11 @@ function _trail_consistent(tracklet, timestamps, first_wcs, trail; min_length::R
         trailed .+= argmax(f -> _significance(f...), _line_fits(trail.differences[k], trail.masks[k], x, y, u, len, σ))
     end
     return _significance(trailed...) >= _significance(point...)
+end
+
+function _speed(tracklet, timestamps)
+    ts = [timestamps[p.frame] for p in tracklet]
+    return hypot(_linfit(ts, [p.x for p in tracklet])[2], _linfit(ts, [p.y for p in tracklet])[2])
 end
 
 _significance(md, mm) = mm > 0 ? md / sqrt(mm) : -Inf

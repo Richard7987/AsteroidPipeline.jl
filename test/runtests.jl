@@ -1943,6 +1943,11 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test P._trail_consistent(trk, ts, w, data(trailed))
         @test !P._trail_consistent(trk, ts, w, data(pointlike))
         @test P._trail_consistent(trk, ts, w, merge(data(pointlike), (exptimes=fill(exptime / 4, 4),)))   # 5 px: not tested
+        short = merge(data(pointlike), (exptimes=fill(exptime / 4, 4),))
+        @test P._speed(trk, ts) ≈ 1000.0
+        @test !P._trail_consistent(trk, ts, w, short; max_untrailed_speed=900.0)     # too fast to pass untested
+        @test P._trail_consistent(trk, ts, w, short; max_untrailed_speed=1100.0)
+        @test P._trail_consistent(trk, ts, w, data(trailed); max_untrailed_speed=900.0)   # tested, and a trail
         @test (@elapsed P._line_fits(zeros(3000, 3000), falses(3000, 3000), 1500.0, 1500.0, [0.6, 0.8], 1800.0, 2.0)) < 10
 
         @test P._check_frame_quality("ok.fits", 900, 170) < 30
@@ -2428,6 +2433,7 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         # 4 frames 0.1 d apart on a 1000 x 2000 px field: 3 frames span 0.2 d
         @test pipeline_config(1.0; image_size=(1000, 2000), epochs=[0.0, 0.1, 0.2, 0.3]).max_speed ≈ 5000.0
         @test pipeline_config(1.0).max_speed ≈ 5050.0
+        @test pipeline_config(1.0; image_size=(1000, 2000), epochs=[0.0, 0.1, 0.2, 0.3]).max_untrailed_speed ≈ 5050.0
 
         header = mpc_report_header("F51"; observers="J. Bulger", measurers="A. Name", telescope="1.8-m",
                                    net="Gaia DR3", ack_time=DateTime(2026, 10, 18, 12, 57, 58))
