@@ -46,7 +46,10 @@ searched is set by the field and the sequence, with a test of the trail a
 fast tracklet must leave; the stacked search scores a track near a mask on
 the other frames, and its threshold is measured on the scrambled tracks
 that pass its tests; the FWHM, the trail test and the linking were made
-faster with the same results). The expectations are not changed.=#
+faster with the same results). The expectations are not changed.
+2019 UA185, left out by hand in the runs reported, is now left out here
+(LEFT_OUT), after this run showed it 10° off again.
+=#
 using AsteroidPipeline, Printf, Serialization, Statistics
 const P = AsteroidPipeline
 
@@ -106,11 +109,15 @@ measured = map(enumerate(SETS)) do (k, name)
 end
 write(PROGRESS, "$(length(SETS)) $(length(SETS)) conocidos\n")
 
+# Its JPL orbit is an 8-day arc of 2019 (condition code 9) and puts it ~10° away; the MPC's has 7 oppositions.
+const LEFT_OUT = ["2019 UA185"]
+
 pts = NamedTuple[]
 for r in measured
     haskey(r, :failed) && (println(r.name, ": left out, ", r.failed); continue)
     r.reliable || (println(r.name, ": left out, marked unreliable by analyze_set"); continue)
     for object in unique(p.object for p in r.rows)
+        object in LEFT_OUT && (println(r.name, " ", object, ": left out, JPL's orbit is from an 8-day arc of 2019"); continue)
         rows = sort(filter(p -> p.object == object, r.rows); by=p -> p.epoch)
         truth = try
             jpl_radec(object, [p.epoch for p in rows])

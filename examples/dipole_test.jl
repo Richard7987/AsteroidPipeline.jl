@@ -62,6 +62,9 @@ tracklet faster than 210"/h whose trail is too short to test is dropped.
 Declared before running: with the test at 6, at most 1% fewer synthetic
 asteroids and no more catalogued lost or other tracklets than at 1.8.0
 (452, 23, 4).
+Result: the same on every set. This test calls pipeline_config without
+image_size and epochs, so it searches up to 210"/h and does not measure
+the faster speeds either. Found after running.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
