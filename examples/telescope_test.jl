@@ -186,6 +186,19 @@ pass its tests. The expectations are not changed. Expected of the change,
 against the seventh run, on each instrument: with stacking at least 98% as
 many injected asteroids found, and no more than 1 unidentified tracklet more
 per set on average.
+
+Result of that run: ZTF 0.3 unidentified per set (0.2 in the seventh), met;
+Las Cumbres 3.8 (0.8) and DECam 234.7 (37.0), not met. Of AD Leonis's 17,
+16 moved faster than 210"/h, where its 16 s exposures trail them by less
+than 2 FWHM, too short for the trail test; with the speed capped at 210"/h
+as before, it had 1.
+
+Run again with max_untrailed_speed (2026-12-11), every set, same seeds and
+settings, into telescope_test9: a tracklet faster than 210"/h whose trail
+is too short to test is dropped. Declared before running, against the
+seventh run, on each instrument: no more than 1 unidentified tracklet more
+per set on average, and with stacking at least 98% as many injected
+asteroids found as at 1.8.0 (telescope_test8).
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
@@ -196,7 +209,7 @@ const CODE = ARGS[2]   # "site": each set's, the MPC code nearest its headers' s
 const SEED = parse(Int, ARGS[3])
 const ONLY = ARGS[4:end]   # sets to measure, if named; the others from their cache, or left out
 const DATA = joinpath(@__DIR__, "..", "data", "real", "telescopes", INSTRUMENT)
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test8", INSTRUMENT)
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test9", INSTRUMENT)
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "b1-" * INSTRUMENT)
 const REL_EDGES = -2.0:0.25:0.5
 

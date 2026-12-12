@@ -55,7 +55,14 @@ searched is set by the field and the sequence, with a test of the trail a
 fast tracklet must leave; the stacked search scores a track near a mask on
 the other frames, and its threshold is measured on the scrambled tracks
 that pass its tests; the FWHM, the trail test and the linking were made
-faster with the same results). The expectations are not changed.=#
+faster with the same results). The expectations are not changed.
+
+Run again with max_untrailed_speed (2026-12-11), into dipole_test6: a
+tracklet faster than 210"/h whose trail is too short to test is dropped.
+Declared before running: with the test at 6, at most 1% fewer synthetic
+asteroids and no more catalogued lost or other tracklets than at 1.8.0
+(452, 23, 4).
+=#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization
 
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
@@ -63,7 +70,7 @@ const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_
 const LEFT_OUT = ("XY14_p10", "XY73_p00")
 const LIMITS = (Inf, 8.0, 6.0)
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test5")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "dipole_test6")
 
 orbits = read_mpcorb(download_mpcorb())
 mkpath(CACHE)
