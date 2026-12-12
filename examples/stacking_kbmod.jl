@@ -49,6 +49,8 @@ search scores a track near a mask on the other frames, and its threshold is
 measured on the scrambled tracks that pass its tests), and the FWHM is
 measured with Gaussian-weighted moments (2026-11-28). The expectations are
 not changed.
+Only prepare was run again, and stack_search scored on its inputs; KBMOD
+was not (52 h). Result: stack_search 101 found, 14 other, 55 s.
 =#
 using AsteroidPipeline, FITSIO, JSON, Printf, Random, Serialization, Statistics, TypedTables, WCS
 const P = AsteroidPipeline
