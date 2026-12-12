@@ -25,7 +25,12 @@ declared, 4 of the 5 new ones catalogued asteroids. Its threshold measured
 on the scrambled tracks its tests keep found 326 against 277, 1.18 times
 as many where 1.2 was declared and the 11 sets gave 1.40, with no set
 fewer and 13 other tracklets against 12 declared, at most 7 not
-catalogued. The next campaign's sets are the clean test.
+catalogued. At version 1.8.0, with its search defaults and the same seeds
+and expectations, the dipole test again kept 381 of 381 and the catalogued
+ones; half were found at V 21.17 frame by frame (21.13–21.25), not met,
+and at V 21.88 with stacking (21.53–21.95), against 21.56 on the 11, met
+(it was 21.27); stacking found the same 326, with the same 13 other
+tracklets. The next campaign's sets are the clean test.
 
 ## 1. The sets
 

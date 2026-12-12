@@ -8,6 +8,14 @@ Declared before running: the photometry within a night should scatter as
 much as its reported errors. ZTF visits an object a few times a night, so
 the period is expected to fit better than random ones, not to come out of
 the periodogram by itself.
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
 =#
 using AsteroidPipeline, HTTP, Printf, Random, Statistics
 

@@ -26,8 +26,9 @@ The results:
   expected. In the second run there were 4.5 to 1,000 per set, nearly all on
   crowded fields: stars left by the subtraction, faint noise, and fields
   whose Gaia catalogue had come back cut short. With the fixes, Las Cumbres
-  has 0.8 per set and ZTF 0.2. DECam's set in z, in the galactic bulge, still
-  leaves 110, where it left 2,998.
+  has 1.2 per set and ZTF 0.3. DECam's set in z, in the galactic bulge, leaves
+  679, where it left 2,998 in the second run and 110 before version 1.8.0
+  searched faster speeds (section 3, "At version 1.8.0").
 
 The test led to ten fixes in the package, among them the measurement of
 the FWHM, which a fixed box had held to about 4.5 px. The first run's magnitude
@@ -219,32 +220,72 @@ All three are met. On these uncrowded fields `star_test` changes nothing;
 Run again after the FWHM and injection fixes, declared before each run with
 the same expectations: neither test 452 synthetic, 23 catalogued, 14 other;
 `star_test` the same; both 452, 23 and 4. All three met again.
+
+**At version 1.8.0.** Version 1.8.0 changed the search's defaults: the
+fastest speed searched is set by the field and the sequence (about
+20,000″/h on ZTF, 1,800″/h on Las Cumbres' 0.4 m frames, 2,200″/h on a
+DECam CCD, where it was about 210″/h), with a test that a tracklet fast
+enough to trail by 2 FWHM looks like that trail ([Fast objects](fast.md)).
+Every set was run again (the eighth run), declared before running: with
+stacking at least 98% as many synthetic asteroids found as in the seventh,
+and no more than 1 unidentified tracklet more per set. The synthetic
+asteroids found with stacking were more on every instrument (ZTF 225 → 230
+of 600, Las Cumbres 252 → 270, DECam 140 → 147 of 300). ZTF met the
+second (0.2 → 0.3 per set); Las Cumbres (0.8 → 3.8) and DECam (37.0 →
+234.7) did not.
+
+Las Cumbres' rise was one set, AD Leonis in H-alpha (1 → 17). Run again
+with the speed held at 210″/h it had 1, and 16 of its 17 moved faster than
+that. Its exposures are 16 s: at those speeds a trail is shorter than
+2 FWHM, too short for the test, which then let the tracklet through. Since
+then a tracklet faster than 210″/h, the fastest validated without the
+test, whose trail is too short to test is dropped (`max_untrailed_speed`
+of [`pipeline_config`](@ref)). Every set was run again with it (the ninth
+run), declared before running, against the seventh: no more than 1
+unidentified tracklet more per set, and with stacking at least 98% as many
+synthetic asteroids found as in the eighth. ZTF 0.3 and Las Cumbres 1.2
+met it, with as many synthetic asteroids found or more (230, 275 and 147);
+DECam, 227.0, did not.
+
+DECam's rise is its z set in the bulge: 110 → 702 → 679. Its exposures are
+30 s, long enough for most of its fast tracklets to be tested, and with
+the speed held at 210″/h it had 99. The test lets them through: over the
+20,186 tracklets on that set that it tested and passed, the trail fitted
+a median 1.26 times as significantly as a point source; over the 17 of 60 fast
+synthetic asteroids found on a Pan-STARRS1 set (XY54_p10, V 18–21,
+200–1000″/h; `examples/trail_test_diag.jl`), 1.21 to 2.37 times, median
+1.71. The two overlap, and a margin in χ² would not separate
+them: the false tracklets improve it by over 100. In a field this crowded
+the residuals of stars along a line look like a trail. This is not fixed;
+removing the stars better, with a deep reference ([Deep
+references](../guides/difference-imaging.md)), is the way left.
 ## 4. Results
 
 ### By set, last run
 
-The last run is the seventh (section 3), with the FWHM and the synthetic
-asteroids' brightness fixed. V50 is relative to L and computed frame by
-frame; it is shown only where the sets are counted. Unidentified tracklets
-are given for the second, third, fourth or fifth, and last runs.
+The last run is the ninth (section 3), at version 1.8.0 with fast
+tracklets whose trail is too short to test dropped. V50 is relative to L
+and computed frame by frame; it is shown only where the sets are counted.
+Unidentified tracklets are given for the second, third, fourth or fifth,
+seventh, eighth (1.8.0) and last runs.
 
 | Set | Frames | L | ZTF's limit | Unidentified | V50 frame by frame | V50 with stacking | Time |
 |:--|--:|--:|--:|--:|--:|--:|--:|
-| **ZTF** f0382_c06 (\|b\| < 10°) | 5 | 18.88 | 19.14 | 34 → 24 → 1 → 1 | −1.38 | −1.38 | 346 s |
-| f0382_c13 (\|b\| < 10°) | 4 | 18.72 | 18.79 | 17 → 1 → 1 → 0 | −0.73 | −0.73 | 238 s |
-| f0382_c15 (\|b\| < 10°) | 4 | 18.81 | 19.20 | 0 → 0 → 0 → 0 | — | — | 163 s |
-| f0468_c05 | 5 | 19.79 | 20.25 | 0 → 0 → 0 | −0.62 | −0.62 | 443 s |
-| f0574_c06 | 5 | 19.40 | 19.54 | 0 → 0 → 0 | −0.53 | −0.53 | 243 s |
-| f0621_c10 | 4 | 20.57 | 20.84 | 0 → 0 → 0 | −0.44 | −0.44 | 304 s |
-| **Las Cumbres** AD Leonis, H-alpha | 5 | 16.93 | | 5 → 1 → 1 | — | −1.80 | 197 s |
-| ASAS J064437, V | 5 | 18.71 | | 2 → 0 → 0 | −0.71 | −0.69 | 355 s |
-| K2-25, r′ | 5 | 20.01 | | 0 → 0 → 0 | −0.78 | −0.27 | 132 s |
-| TIC 118555069, i′ | 5 | 18.41 | | 1 → 0 → 0 | −0.78 | −0.12 | 181 s |
-| TOI-3884, 12 Dec, r′ | 5 | 21.91 | | 6 → 3 → 2 | — | −1.69 | 471 s |
-| TOI-3884, 14 Dec, r′ | 5 | 20.37 | | 13 → 2 → 2 | −1.32 | −1.32 | 346 s |
-| **DECam** 15 Mar, r, CCD 37 | 5 | 23.65 | | 0 → 0 → 0 | −0.96 | +0.04 | 151 s |
-| 18 Mar, z, CCD 9 | 5 | 19.97 | | 2,998 → 129 → 128 → 110 | — | — | 490 s |
-| 21 Mar, r, CCD 32 | 5 | 23.57 | | 1 → 1 → 1 | −0.91 | −0.38 | 178 s |
+| **ZTF** f0382_c06 (\|b\| < 10°) | 5 | 18.88 | 19.14 | 34 → 24 → 1 → 1 → 2 → 2 | −1.38 | −1.27 | 542 s |
+| f0382_c13 (\|b\| < 10°) | 4 | 18.72 | 18.79 | 17 → 1 → 1 → 0 → 0 → 0 | −0.73 | −0.73 | 161 s |
+| f0382_c15 (\|b\| < 10°) | 4 | 18.81 | 19.20 | 0 → 0 → 0 → 0 → 0 → 0 | — | — | 142 s |
+| f0468_c05 | 5 | 19.79 | 20.25 | 0 → 0 → 0 → 0 → 0 | −0.62 | −0.62 | 117 s |
+| f0574_c06 | 5 | 19.40 | 19.54 | 0 → 0 → 0 → 0 → 0 | −0.53 | −0.53 | 145 s |
+| f0621_c10 | 4 | 20.57 | 20.84 | 0 → 0 → 0 → 0 → 0 | −0.44 | −0.42 | 104 s |
+| **Las Cumbres** AD Leonis, H-alpha | 5 | 16.93 | | 5 → 1 → 1 → 17 → 1 | — | −1.75 | 190 s |
+| ASAS J064437, V | 5 | 18.71 | | 2 → 0 → 0 → 1 → 1 | −0.71 | −0.69 | 266 s |
+| K2-25, r′ | 5 | 20.01 | | 0 → 0 → 0 → 0 → 0 | −0.78 | +0.05 | 78 s |
+| TIC 118555069, i′ | 5 | 18.41 | | 1 → 0 → 0 → 0 → 0 | −0.78 | −0.12 | 76 s |
+| TOI-3884, 12 Dec, r′ | 5 | 21.91 | | 6 → 3 → 2 → 3 → 3 | — | −1.69 | 257 s |
+| TOI-3884, 14 Dec, r′ | 5 | 20.37 | | 13 → 2 → 2 → 2 → 2 | −1.32 | −1.32 | 223 s |
+| **DECam** 15 Mar, r, CCD 37 | 5 | 23.65 | | 0 → 0 → 0 → 1 → 1 | −0.96 | +0.04 | 123 s |
+| 18 Mar, z, CCD 9 | 5 | 19.97 | | 2,998 → 129 → 128 → 110 → 702 → 679 | — | — | 5,610 s |
+| 21 Mar, r, CCD 32 | 5 | 23.57 | | 1 → 1 → 1 → 1 → 1 | −0.91 | −0.09 | 81 s |
 
 A dash is a V50 that the fractions found do not define: half is never
 reached, or is reached more than once. The z set took 5,421 s in the fourth
@@ -254,16 +295,16 @@ one; that check now looks only at those sharing a point.
 ### Expectations, by run
 
 The first run's value is given first, then the second's, then the fourth's,
-then the seventh's, the last.
+then the seventh's, the eighth's (1.8.0) and the ninth's, the last.
 
 | | ZTF | Las Cumbres | DECam |
 |:--|:--|:--|:--|
-| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18 → −0.62: met | −0.78 → −0.78 → −0.82 → −0.78: met | −0.90 → −0.90 → −0.90 → −0.94: met |
-| 2. catalogued against synthetic | met → met → met → met | met → met → met → met | met → met → met → met |
-| 3. unidentified per set | 10.2 → 8.5 → 0.3 → 0.2: met | 4.5 → 4.5 → 1.0 → 0.8: met | 1,000 → 1,000 → 43.0 → 37.0: **not met** |
-| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92% → 1.46, 87%: **not met** | 1.49, 90% → 1.47, 90% → 1.47, 90% → 1.48, 88%: **not met** | 1.16, 92% → 1.19, 92% → 1.22, 92% → 1.28, 92%: met |
-| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23) → 1.84 (23): **not met** | 1.44 (27) → 1.20 (27) → 1.20 (27) → 1.06 (31): met | 1.40 (8) → 1.19 (12) → 1.19 (12) → 1.14 (12): met |
-| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) → 1.39 (0.78) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) → 1.21 (0.90) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) → 0.98 (0.86) |
+| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18 → −0.62 → −0.62 → −0.62: met | −0.78 → −0.78 → −0.82 → −0.78 → −0.78 → −0.78: met | −0.90 → −0.90 → −0.90 → −0.94 → −0.94 → −0.94: met |
+| 2. catalogued against synthetic | met (all six runs) | met (all six runs) | met (all six runs) |
+| 3. unidentified per set | 10.2 → 8.5 → 0.3 → 0.2 → 0.3 → 0.3: met | 4.5 → 4.5 → 1.0 → 0.8 → **3.8** → 1.2: met | 1,000 → 1,000 → 43.0 → 37.0 → 234.7 → 227.0: **not met** |
+| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92% → 1.46, 87% → 1.43, 88% → 1.43, 88%: **not met** | 1.49, 90% → 1.47, 90% → 1.47, 90% → 1.48, 88% → 1.45, 88% → 1.43, 88%: **not met** | 1.16, 92% → 1.19, 92% → 1.22, 92% → 1.28, 92% → 1.24, 92% → 1.24, 92%: met |
+| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23) → 1.84 (23) → 1.84 (23) → 1.84 (23): **not met** | 1.44 (27) → 1.20 (27) → 1.20 (27) → 1.06 (31) → 1.06 (31) → 1.06 (31): met | 1.40 (8) → 1.19 (12) → 1.19 (12) → 1.14 (12) → 1.14 (12) → 1.14 (12): met |
+| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) → 1.39 (0.78) → 1.41 (0.78) → 1.41 (0.78) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) → 1.21 (0.90) → 1.18 (0.89) → 1.17 (0.88) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) → 0.98 (0.86) → 0.98 (0.86) → 0.98 (0.86) |
 
 ZTF's third run had 4.2 unidentified tracklets per set, DECam's 43.3. On
 Las Cumbres, expectation 4's deviation is within 1.5 but the fraction

@@ -39,6 +39,16 @@ On these frames it gave 3.8-4.1 px where the stars are 4.7-6.0 px wide.
 Same sets and settings. Expected: the mean errors still consistent with 0,
 and the errors over the uncertainty given with a deviation no larger than
 the first run's (1.19). Cache data/real/known_astrometry2.
+
+Run again at version 1.8.0 (2026-12-09), unchanged, into a cache of its own
+(known_astrometry3): since the run reported, the search's defaults changed (the speed
+searched is set by the field and the sequence, with a test of the trail a
+fast tracklet must leave; the stacked search scores a track near a mask on
+the other frames, and its threshold is measured on the scrambled tracks
+that pass its tests; the FWHM, the trail test and the linking were made
+faster with the same results). The expectations are not changed.
+2019 UA185, left out by hand in the runs reported, is now left out here
+(LEFT_OUT), after this run showed it 10° off again.
 =#
 using AsteroidPipeline, Printf, Serialization, Statistics
 const P = AsteroidPipeline
@@ -46,7 +56,7 @@ const P = AsteroidPipeline
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "known_astrometry2")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "known_astrometry3")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a1-known")
 
 function measure(name, orbits)
@@ -99,11 +109,15 @@ measured = map(enumerate(SETS)) do (k, name)
 end
 write(PROGRESS, "$(length(SETS)) $(length(SETS)) conocidos\n")
 
+# Its JPL orbit is an 8-day arc of 2019 (condition code 9) and puts it ~10° away; the MPC's has 7 oppositions.
+const LEFT_OUT = ["2019 UA185"]
+
 pts = NamedTuple[]
 for r in measured
     haskey(r, :failed) && (println(r.name, ": left out, ", r.failed); continue)
     r.reliable || (println(r.name, ": left out, marked unreliable by analyze_set"); continue)
     for object in unique(p.object for p in r.rows)
+        object in LEFT_OUT && (println(r.name, " ", object, ": left out, JPL's orbit is from an 8-day arc of 2019"); continue)
         rows = sort(filter(p -> p.object == object, r.rows); by=p -> p.epoch)
         truth = try
             jpl_radec(object, [p.epoch for p in rows])

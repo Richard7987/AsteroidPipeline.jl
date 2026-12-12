@@ -10,10 +10,12 @@ object. The one above, 2026 SE8 (perihelion 1.46 au), scored 98. Of the 4
 unidentified tracklets, one scored 69 and three 1–2; looked at, the one at 69
 is not in any frame.
 
-Not run again since the FWHM came to be measured with moments matched to
-each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
-which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
-([How faint](faint.md)).
+These numbers are with the FWHM of a 7×7 px box, which held it to about
+4.5 px. Run again at version 1.8.0, with the FWHM measured and stacking's
+new threshold, the same digest2 1.0.0: 31 of the 32 catalogued asteroids
+found scored below 65, and 2026 SE8 again 98. Of 10 unidentified
+tracklets, 3 scored 65 or more: XY04_p11 100, XY05_p01 99 and XY55_p11 68;
+7 scored 0–59. Those three have not been looked at in the frames.
 
 ## 1. Method
 

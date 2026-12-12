@@ -82,13 +82,20 @@ FWHM. Same sets, seeds and settings. Expected: the magnitudes' deviation and
 robust deviation between 0.8 and 1.25, fewer than 1% of points beyond 5, and
 the positions' deviation within 0.1 of uncertainty_test5's (1.19). Cache
 data/real/uncertainty_test6.
-=#
+
+Run again at version 1.8.0 (2026-12-09), unchanged, into a cache of its own
+(uncertainty_test7): since the run reported, the search's defaults changed (the speed
+searched is set by the field and the sequence, with a test of the trail a
+fast tracklet must leave; the stacked search scores a track near a mask on
+the other frames, and its threshold is measured on the scrambled tracks
+that pass its tests; the FWHM, the trail test and the linking were made
+faster with the same results). The expectations are not changed.=#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test6")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test7")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a1-uncertainty")
 
 orbits = read_mpcorb(download_mpcorb())

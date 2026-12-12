@@ -41,6 +41,16 @@ million pixels at the 5 GB memory cap for 6 h without finishing. It was
 stopped, and each set is now searched in 32 strips of starting rows over
 the whole images (its x_pixel_bounds and y_pixel_bounds), their results
 put together. A trajectory found from two strips may be counted twice.
+
+Run again at version 1.8.0 (2026-12-09), unchanged: since the run reported,
+the search's defaults changed (the speed searched is set by the field and the
+sequence, with a test of the trail a fast tracklet must leave; the stacked
+search scores a track near a mask on the other frames, and its threshold is
+measured on the scrambled tracks that pass its tests), and the FWHM is
+measured with Gaussian-weighted moments (2026-11-28). The expectations are
+not changed.
+Only prepare was run again, and stack_search scored on its inputs; KBMOD
+was not (52 h). Result: stack_search 101 found, 14 other, 55 s.
 =#
 using AsteroidPipeline, FITSIO, JSON, Printf, Random, Serialization, Statistics, TypedTables, WCS
 const P = AsteroidPipeline

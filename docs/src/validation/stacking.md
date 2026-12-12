@@ -12,10 +12,12 @@ candidates, of which two look like real faint objects and one is a diffuse
 moving patch it can't tell from one. On a field whose noise is far from
 Gaussian, it added nothing.
 
-Not run again since the FWHM came to be measured with moments matched to
-each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
-which held it to about 4.5 px. It sets the synthetic asteroids' width and the frames' limit
-([How faint](faint.md)).
+These numbers are with the FWHM of a 7×7 px box, which held it to about
+4.5 px; it sets the synthetic asteroids' width and the frames' limit
+([How faint](faint.md)). Run again at version 1.8.0, with the FWHM
+measured and the stacked search's threshold measured on the scrambled
+tracks its tests keep: from 48 frame by frame to 105 with stacking, one
+not injected on each of two fields (section 2, "At version 1.8.0").
 
 ## 1. Method
 
@@ -101,6 +103,27 @@ XY73_p01 were added too; it removed them and none of the injected asteroids.
 
 A set's analysis took about 10–50 s longer, against runs on other days, so
 with the catalogue services' own variation in it.
+
+### At version 1.8.0
+
+The same seeds and sets. The synthetic asteroids are now as wide as the
+stars and as bright as their magnitude, so fewer are found frame by frame
+than above:
+
+| Field | Frame by frame | With stacking | Added (V) | Not injected | Positions, median / max |
+|:--|:--|:--|:--|:--|:--|
+| XY54_p10 | 15 | 31 | 21.7–22.7 | 0 | 0.12″ / 0.48″ |
+| XY72_p01 | 12 | 29 | 21.5–22.6 | 1 | 0.12″ / 0.60″ |
+| XY45_p01 | 1 | 14 | 21.2–22.1 | 1 | 0.13″ / 0.52″ |
+| XY26_p01 | 20 | 31 | 21.8–22.6 | 0 | 0.11″ / 0.28″ |
+| **Total** | **48** | **105** | | **2** | |
+
+The two not injected are the ones stacking adds on the same fields without
+injections: on XY45_p01 the same V 21.8 point as above, and on XY72_p01 one
+at V 22.3. Without injections stacking added nothing on XY54_p10 and
+XY26_p01, and on XY42_p11 the catalogued 2014 WW3, V 22.3. On the 13 local
+sets, 5 have one candidate left to check (XY45_p01, XY45_p10, XY54_p10,
+XY72_p01, XY73_p01) and the damaged set is still flagged.
 
 ## 3. Discussion
 

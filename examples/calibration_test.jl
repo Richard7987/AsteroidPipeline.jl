@@ -147,7 +147,14 @@ against JPL no worse than with BANZAI's frames (median); zero point, sky and
 limiting magnitude as in run 2; the same catalogued asteroids, any found
 with one reduction and not the other examined by the signal to noise at its
 positions in both. Results cached in data/real/calibration_test3.
-=#
+
+Run again at version 1.8.0 (2026-12-09), unchanged, into a cache of its own
+(calibration_test<run>_180): since the run reported, the search's defaults changed (the speed
+searched is set by the field and the sequence, with a test of the trail a
+fast tracklet must leave; the stacked search scores a track near a mask on
+the other frames, and its threshold is measured on the scrambled tracks
+that pass its tests; the FWHM, the trail test and the linking were made
+faster with the same results). The expectations are not changed.=#
 using AsteroidPipeline, FITSIO, HTTP, JSON, Printf, Serialization, Statistics, WCS
 const P = AsteroidPipeline
 
@@ -167,7 +174,7 @@ const SETS3 = [("1769 Carlostorres", "ep06", "2024-11-05"), ("1769 Carlostorres"
                ("Xanthippe", "sq31", "2024-11-19")]
 const SETS = (SETS1, SETS2, SETS3)[RUN]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "lco")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", RUN == 1 ? "calibration_test" : "calibration_test$RUN")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", (RUN == 1 ? "calibration_test" : "calibration_test$RUN") * "_180")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a2-calibration")
 const ARMS = ("raw", "here", "BANZAI")
 

@@ -175,6 +175,34 @@ expectations are not changed. Expected of the change, against the sixth run:
 on each instrument, the synthetic asteroids' magnitude deviation no further
 from 1, and little change on ZTF, whose FWHM of about 2.2 px puts nearly all
 of a Gaussian in 5 px. Cache data/real/telescope_test7.
+
+Run again at version 1.8.0 (2026-12-09), every set, same seeds and
+settings, into telescope_test8. Since the seventh run the search's defaults
+changed: the speed searched is set by the field and the sequence (about
+20,000"/h on ZTF, where it was about 210"/h), with a test of the trail a fast
+tracklet must leave; the stacked search scores a track near a mask on the
+other frames, and its threshold is measured on the scrambled tracks that
+pass its tests. The expectations are not changed. Expected of the change,
+against the seventh run, on each instrument: with stacking at least 98% as
+many injected asteroids found, and no more than 1 unidentified tracklet more
+per set on average.
+
+Result of that run: ZTF 0.3 unidentified per set (0.2 in the seventh), met;
+Las Cumbres 3.8 (0.8) and DECam 234.7 (37.0), not met. Of AD Leonis's 17,
+16 moved faster than 210"/h, where its 16 s exposures trail them by less
+than 2 FWHM, too short for the trail test; with the speed capped at 210"/h
+as before, it had 1.
+
+Run again with max_untrailed_speed (2026-12-11), every set, same seeds and
+settings, into telescope_test9: a tracklet faster than 210"/h whose trail
+is too short to test is dropped. Declared before running, against the
+seventh run, on each instrument: no more than 1 unidentified tracklet more
+per set on average, and with stacking at least 98% as many injected
+asteroids found as at 1.8.0 (telescope_test8).
+Result: ZTF 0.3 and Las Cumbres 1.2 unidentified per set, met; DECam
+227.0, not met (its z set 679: there the trails are long enough to test,
+and pass; see trail_test_diag.jl). With stacking 230, 275 and 147
+synthetic asteroids found, against 230, 270 and 147 at 1.8.0: met.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
@@ -185,7 +213,7 @@ const CODE = ARGS[2]   # "site": each set's, the MPC code nearest its headers' s
 const SEED = parse(Int, ARGS[3])
 const ONLY = ARGS[4:end]   # sets to measure, if named; the others from their cache, or left out
 const DATA = joinpath(@__DIR__, "..", "data", "real", "telescopes", INSTRUMENT)
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test7", INSTRUMENT)
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test9", INSTRUMENT)
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "b1-" * INSTRUMENT)
 const REL_EDGES = -2.0:0.25:0.5
 

@@ -25,9 +25,18 @@ BANZAI's (wrongly framed: BANZAI's own pixels were not either), and on two
 of the four MuSCAT cameras the sky's signal to noise was 0.67–0.88 of
 BANZAI's, from a different sky level, not more noise.
 
-Not run again since the FWHM came to be measured with moments matched to
-each star (2026-11-28): these numbers are with the FWHM of a 7×7 px box,
-which held it to about 4.5 px. It sets the frames' limit and the positions' uncertainty
+These numbers are with the FWHM of a 7×7 px box, which held it to about
+4.5 px. Run again at version 1.8.0 with the FWHM measured, the same sets:
+the astrometric fits here and from BANZAI's pixels within 0.02″ in the
+second run and 0.01″ (median; 3.7″ on one MuSCAT frame) in the third; zero
+points a median 0.000 and −0.001 mag from BANZAI's, at most +0.08 and
++0.01; limiting magnitudes within 0.03 in the second run and on 6 of the
+third's 9 sets, but +0.55, +1.20 and −0.43 on three MuSCAT sets of
+2024 VC, where a limit was given in both and not looked into; positions against JPL a median
+0.075″ against 0.079″ and 0.215″ against 0.211″; catalogued asteroids 11
+and 11, then 11 and 9 (which ones was not compared); in the first run, limits within 0.10 and the target's
+magnitudes 15 points with a deviation over their uncertainties of 1.50
+(robust 0.87). The frames' limit and the positions' uncertainty depend on the FWHM
 ([How faint](faint.md)).
 
 ## 1. What is done

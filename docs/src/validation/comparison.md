@@ -104,6 +104,14 @@ may be counted twice.
 
 Two runs of KBMOD shared the computer's 8 threads, 4 each.
 
+At version 1.8.0 the `stack_search` side was run again (`prepare` into a
+new folder, the same sets and seeds): 101 found, 14 other, 55 s (31, 27,
+14 and 29 by field). KBMOD was not run again, and its 74 are not a
+comparison with these: since its run the FWHM is measured with moments
+matched to each star, which makes the synthetic asteroids wider and the
+differences it would be given different, and the stacked search's
+threshold is measured on the scrambled tracks its tests keep.
+
 Looked at after the results, by magnitude (80 synthetic asteroids per
 field):
 

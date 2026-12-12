@@ -74,6 +74,12 @@ keeps 3.46 h: its test finds no significant difference between alternate cycles.
 | July–December, 85 points | 0.051 mag | 0.076 mag | 0.162 mag | 0% |
 | July–August, 48 points | 0.047 mag | 0.030 mag | 0.146 mag | 2.8% |
 
+Run again at version 1.8.0, with the FWHM measured with moments matched to
+each star: 107 of 112 exposures, the same; half the period 3.4602 h, doubled
+6.9204 h; RMS near 6.92 and 3.46 h 0.0534 and 0.0453 mag with 2 harmonics,
+0.0439 and 0.0431 with 4; against other periods 0.052 / 0.078 / 0.163 mag,
+0%, and 0.048 / 0.031 / 0.147 mag, 2.8%. The same within 0.002 mag.
+
 ## 5. Discussion
 
 Six months of sparse points pin the period down to about one part in 10⁵, and
