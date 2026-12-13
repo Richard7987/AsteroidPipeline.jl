@@ -656,6 +656,10 @@ are noise lined up), `known`
 `report`, `report_kind` (`:blank`, `:candidates` or `:unreliable`) and
 `warnings`.
 
+`reference_frames`, paths to frames of the same field and band from other
+nights, gives both searches a deep reference to difference against
+([`deep_reference`](@ref), [`stack_difference`](@ref)'s `reference`).
+
 With `star_test` (the default), the points of the frame-by-frame search
 that lie within their frame's FWHM of a Gaia star as bright as they are
 or brighter are taken out, as what the subtraction left of that star, and a
@@ -669,7 +673,7 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
                      header=(;), name=nothing,
                      extract_to::AbstractString=dirname(abspath(source isa AbstractString ? source : first(source))),
                      config=nothing, reference_stars=nothing, stack::Bool=true, extension=nothing,
-                     star_test::Bool=true, faint_test::Bool=true, progress=(stage, fraction) -> nothing)
+                     star_test::Bool=true, faint_test::Bool=true, progress=(stage, fraction) -> nothing, reference_frames=nothing)
     warnings = String[]
     _KNOWN_FROM_JPL[] = false
     progress(:extract, 0.0)
@@ -734,11 +738,14 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
         progress(:search, 0.3)
         cfg = something(config, pipeline_config(_pixel_scale_arcsec(wcs[used[1]], image_size); n_frames=length(used),
                                                       image_size, epochs=epochs[used]))
-        found = run_pipeline(cleaned[used]; cfg..., reference_stars=stars)
+        deep = reference_frames === nothing ? nothing :
+               deep_reference(reference_frames, wcs[used[1]], image_size; reference_stars=stars,
+                              outdir=mkpath(joinpath(cleaned_dir, "reference")), extension)
+        found = run_pipeline(cleaned[used]; cfg..., reference_stars=stars, difference_reference=deep)
         if stack
             progress(:stack, 0.6)
             extra = _stacked_tracklets(cleaned[used], wcs[used], epochs[used], found, cfg.match_radius,
-                                       get(cfg, :max_negative, Inf))
+                                       get(cfg, :max_negative, Inf); reference=deep)
             stacked = Set(extra.id)
             found = vcat(found, extra)
         end
@@ -864,10 +871,10 @@ end
 
 # stack_search's tracklets that the frame-by-frame search didn't find: none
 # with a point within `radius` pixels of one of `found`'s in the same frame.
-function _stacked_tracklets(paths, wcss, epochs, found, radius, max_negative)
+function _stacked_tracklets(paths, wcss, epochs, found, radius, max_negative; reference=nothing)
     images = [FITS(f -> permutedims(Float64.(read(f[1]))), p, "r") for p in paths]
     masks = [fill_value_mask(img) for img in images]
-    new = stack_search(images, wcss, epochs; masks, max_negative).tracklets
+    new = stack_search(images, wcss, epochs; masks, max_negative, reference).tracklets
     rows = collect(found)
     seen(r) = any(f -> f.frame == r.frame && hypot(f.x - r.x, f.y - r.y) <= radius, rows)
     ids = [id for id in unique(new.id) if !any(seen, filter(r -> r.id == id, collect(new)))]
