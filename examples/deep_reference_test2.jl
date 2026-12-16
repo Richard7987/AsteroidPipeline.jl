@@ -88,7 +88,7 @@ end
 
 function data()
     selection = Dict(split(l)[1] => split(split(l)[2], ",") for l in eachline(joinpath(DECAM, "selection.txt")))
-    used = parse.(Int, last.(split.(readlines(joinpath(ROOT, "..", "deep_reference", "ccds.txt")))))
+    used = parse.(Int, last.(split.(readlines(joinpath(@__DIR__, "..", "data", "real", "deep_reference", "ccds.txt")))))
     rng = Xoshiro(18)
     bulge_ccds = draw(rng, 3, union([9], used))
     all = exposures(270.8863, -29.5268)
