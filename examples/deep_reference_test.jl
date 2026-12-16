@@ -40,6 +40,27 @@ Expected:
    least those without less 2, and tracklets left unidentified at most
    those without plus 1.
 The time of each search is reported.
+
+Result, 2026-12-15 (without -> with the reference):
+
+    set      frames refs      L   unknown     found   minutes
+    bulge-a       5   12  20.53  946   93    6    9  127   35
+    bulge-b       5   12  20.02 2311  169    1   14   65   52
+    bulge-c       5   12  19.86    5    4    1   11    5   24
+    sparse        5   12  23.57    1    0   72   51    2   16
+
+1. met: 3262 -> 266 unknown over the bulge sets.
+2. met: 8 -> 34 found over the bulge sets, more in each.
+3. not met: on the sparse set 51 found with the reference against 72
+   without.
+
+How it was run, not as planned: Gaia's services failed for a day (ESA
+refusing or timing out, VizieR and NOIRLab's Data Lab unreachable), so
+each set was retried until its search started, and bulge-c's Gaia stars
+were fetched into the cache with curl, splitting by magnitude the queries
+ESA timed out; that cache may lack up to 0.7% of the stars fainter than
+G 16.5 (an earlier fill of nearly the same cone had 121913 of the 122782
+ESA counted).
 =#
 using AsteroidPipeline, Dates, FITSIO, HTTP, JSON, Printf, Random, Serialization
 
