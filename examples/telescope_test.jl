@@ -203,6 +203,11 @@ Result: ZTF 0.3 and Las Cumbres 1.2 unidentified per set, met; DECam
 227.0, not met (its z set 679: there the trails are long enough to test,
 and pass; see trail_test_diag.jl). With stacking 230, 275 and 147
 synthetic asteroids found, against 230, 270 and 147 at 1.8.0: met.
+
+Run again with the positions' uncertainties scaled by the frames' own
+stars (2026-12-16), every set, same seeds and settings, into
+telescope_test10; the expectations of that run are declared in
+examples/position_uncertainty_test.jl (its 3).
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline
@@ -213,7 +218,7 @@ const CODE = ARGS[2]   # "site": each set's, the MPC code nearest its headers' s
 const SEED = parse(Int, ARGS[3])
 const ONLY = ARGS[4:end]   # sets to measure, if named; the others from their cache, or left out
 const DATA = joinpath(@__DIR__, "..", "data", "real", "telescopes", INSTRUMENT)
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test9", INSTRUMENT)
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "telescope_test10", INSTRUMENT)
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "b1-" * INSTRUMENT)
 const REL_EDGES = -2.0:0.25:0.5
 
