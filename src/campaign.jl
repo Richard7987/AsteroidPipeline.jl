@@ -657,8 +657,11 @@ are noise lined up), `known`
 `warnings`.
 
 `reference_frames`, paths to frames of the same field and band from other
-nights, gives both searches a deep reference to difference against
-([`deep_reference`](@ref), [`stack_difference`](@ref)'s `reference`).
+nights, gives the frame-by-frame search a deep reference to difference
+against ([`deep_reference`](@ref), [`stack_difference`](@ref)'s `reference`);
+the stacked search keeps the sequence's own template: on the reference's
+ZOGY significance images it found 1 synthetic asteroid of the 27 it found
+without (examples/deep_reference_test.jl).
 
 With `star_test` (the default), the points of the frame-by-frame search
 that lie within their frame's FWHM of a Gaia star as bright as they are
@@ -745,7 +748,7 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
         if stack
             progress(:stack, 0.6)
             extra = _stacked_tracklets(cleaned[used], wcs[used], epochs[used], found, cfg.match_radius,
-                                       get(cfg, :max_negative, Inf); reference=deep)
+                                       get(cfg, :max_negative, Inf))
             stacked = Set(extra.id)
             found = vcat(found, extra)
         end
@@ -871,10 +874,10 @@ end
 
 # stack_search's tracklets that the frame-by-frame search didn't find: none
 # with a point within `radius` pixels of one of `found`'s in the same frame.
-function _stacked_tracklets(paths, wcss, epochs, found, radius, max_negative; reference=nothing)
+function _stacked_tracklets(paths, wcss, epochs, found, radius, max_negative)
     images = [FITS(f -> permutedims(Float64.(read(f[1]))), p, "r") for p in paths]
     masks = [fill_value_mask(img) for img in images]
-    new = stack_search(images, wcss, epochs; masks, max_negative, reference).tracklets
+    new = stack_search(images, wcss, epochs; masks, max_negative).tracklets
     rows = collect(found)
     seen(r) = any(f -> f.frame == r.frame && hypot(f.x - r.x, f.y - r.y) <= radius, rows)
     ids = [id for id in unique(new.id) if !any(seen, filter(r -> r.id == id, collect(new)))]

@@ -51,10 +51,10 @@ the filtered images) and the threshold used.
 function stack_search(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss, epochs::AbstractVector{<:Real};
                       masks=nothing, max_rate::Real=100.0,
                       peak_threshold::Real=3.0, min_score::Real=7.0, max_negative::Real=Inf,
-                      masked_frame::Bool=true, reference=nothing)
+                      masked_frame::Bool=true)
     n = length(images)
     masks === nothing && (masks = [falses(size(img)) for img in images])
-    differences, dmasks = stack_difference(images, wcss; masks, reference)
+    differences, dmasks = stack_difference(images, wcss; masks)
     fwhm = median(_source_radius(img, m, 5.0) for (img, m) in zip(images, masks))
     maps = [_matched_filter(d, m, fwhm) for (d, m) in zip(differences, dmasks)]
     dmasks = _mask_detector_fixed(maps, dmasks, fwhm, peak_threshold, epochs)
