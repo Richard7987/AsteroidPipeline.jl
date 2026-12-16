@@ -638,7 +638,9 @@ frames), `epochs`, `wcs` (refined, per frame), `image_size`, `ratios`,
 [`astrometric_calibrate`](@ref) table with `frame` indexing `paths`, and
 `mag`, its 1σ `mag_err`, and `pos_err`, a position's 1σ per axis in arcsec:
 the Cramér–Rao bound for the frame's point spread and noise with the error of
-its astrometric fit, which [`ades_psv`](@ref) writes as `rmsRA` and `rmsDec`),
+its astrometric fit, scaled by how far isolated Gaia stars on the frames,
+measured the same way, fall from theirs at the same share of the two (never
+less), which [`ades_psv`](@ref) writes as `rmsRA` and `rmsDec`),
 `limiting_mag` (the magnitude of a source 5σ above the frames'
 sky noise in an aperture of their FWHM, `NaN` for an unreliable set or
 when no frame has a zero point: see

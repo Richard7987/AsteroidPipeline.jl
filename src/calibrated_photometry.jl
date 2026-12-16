@@ -137,7 +137,7 @@ candidate_magnitudes(fits_paths::AbstractVector{<:AbstractString}, candidates; k
 # FWHM on that noise, combined with the frame's astrometric fit (`wcs_err`,
 # arcsec per axis, one per frame): the scatter of its stars about the fit,
 # which an affine fit leaves the field's distortion in, so a target's position
-# carries it as theirs do.
+# carries it as theirs do; then scaled by the frames' stars (_star_error_scales).
 function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothing,AbstractString}=nothing,
                              reference_stars=nothing, aperture_radius::Real=5.0, wcs=nothing, wcs_err=nothing)
     rows = collect(candidates)
@@ -173,6 +173,9 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
                      scale=_pixel_scale_arcsec(frame_wcs, size(image)),
                      fit_err=wcs_err === nothing ? 0.0 : wcs_err[k])
     end
+    scales = !_STAR_SCALED[] || wcs_err === nothing || reference_stars === nothing ? ones(length(_STAR_SCALE_EDGES) + 1) :
+             _star_error_scales(frames, reference_stars; aperture_radius)
+    @debug "star error scales" scales
     tracks = Dict{Any,Vector{Int}}()
     for (i, r) in enumerate(rows)
         push!(get!(tracks, r.id, Int[]), i)
@@ -192,7 +195,9 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
         mag_errs[i] = hypot(2.5 / log(10) / snr, f.zp_err)
         σpsf = f.fwhm / (2 * sqrt(2 * log(2)))
         centroid = sqrt(σpsf^2 / (net * f.gain) + 8pi * σpsf^4 * f.sky^2 / net^2)
-        pos_errs[i] = hypot(centroid * f.scale, f.fit_err)
+        bound = centroid * f.scale
+        k = f.fit_err > 0 ? scales[searchsortedlast(_STAR_SCALE_EDGES, bound / f.fit_err) + 1] : 1.0
+        pos_errs[i] = k * hypot(bound, f.fit_err)
     end
     finite = filter(isfinite, limits)
     return (mags=mags, mag_errs=mag_errs, pos_errs=pos_errs, fwhms=fwhms, limit=isempty(finite) ? NaN : median(finite))
@@ -293,4 +298,60 @@ function below_limit(candidates, limiting_mag::Real)
         !isempty(mags) && median(mags) > limiting_mag && push!(faint, id)
     end
     return faint
+end
+
+# Isolated Gaia stars on the frames, measured as a candidate is, give the
+# deviation of their errors over the uncertainty a candidate there would get,
+# by the bound's share of it (edges of the bound over the fit's error). Each
+# group's deviation, never below 1, scales a candidate's uncertainty in it: on
+# every instrument tried the stars ran 1.2-1.5 times their uncertainty where the
+# two terms are alike (examples/star_astrometry.jl).
+const _STAR_SCALE_EDGES = [0.5, 0.8, 1.25, 2.0]
+const _STAR_SCALED = Ref(true)  # off only to measure what the scaling changes
+
+function _star_error_scales(frames, reference_stars; min_points::Integer=60, isolation_arcsec::Real=6.0,
+                            match_px::Real=1.5, aperture_radius::Real=5.0)
+    zs = [Float64[] for _ in 0:length(_STAR_SCALE_EDGES)]
+    sra, sdec = collect(Float64, reference_stars.ra), collect(Float64, reference_stars.dec)
+    order = sortperm(sdec)
+    lonely = trues(length(sra))
+    for (a, i) in enumerate(order), b in a+1:length(order)
+        j = order[b]
+        sdec[j] - sdec[i] >= isolation_arcsec / 3600 && break
+        if _angular_distance_arcsec(sra[i], sdec[i], sra[j], sdec[j]) < isolation_arcsec
+            lonely[i] = lonely[j] = false
+        end
+    end
+    for f in frames
+        (f === nothing || !(f.fit_err > 0)) && continue
+        d = detect_sources(f.image; threshold=5.0, box_size=(5, 5), aperture_radius=3.0, mask=f.mask)
+        cells = Dict{Tuple{Int,Int},Vector{Int}}()
+        dx, dy = collect(d.xcen), collect(d.ycen)
+        for k in eachindex(dx)
+            push!(get!(cells, (floor(Int, dx[k] / match_px), floor(Int, dy[k] / match_px)), Int[]), k)
+        end
+        σpsf = f.fwhm / (2 * sqrt(2 * log(2)))
+        for i in findall(lonely)
+            x, y = world_to_pix(f.wcs, Float64[sra[i], sdec[i]])
+            (1 <= x <= size(f.image, 2) && 1 <= y <= size(f.image, 1)) || continue
+            cx, cy = floor(Int, x / match_px), floor(Int, y / match_px)
+            best, j = Inf, 0
+            for u in cx-1:cx+1, v in cy-1:cy+1, k in get(cells, (u, v), Int[])
+                r = hypot(dx[k] - x, dy[k] - y)
+                r < best && ((best, j) = (r, k))
+            end
+            best <= match_px || continue
+            net = aperture_flux(f.image, dx[j], dy[j]; aperture_radius, mask=f.mask)
+            (isfinite(net) && net > 0) || continue
+            crb = sqrt(σpsf^2 / (net * f.gain) + 8pi * σpsf^4 * f.sky^2 / net^2) * f.scale
+            err = hypot(crb, f.fit_err)
+            ra, dec = pix_to_world(f.wcs, Float64[dx[j], dy[j]])
+            z = searchsortedlast(_STAR_SCALE_EDGES, crb / f.fit_err) + 1
+            push!(zs[z], (ra - sra[i]) * cosd(sdec[i]) * 3600 / err, (dec - sdec[i]) * 3600 / err)
+        end
+    end
+    return map(zs) do z
+        z = filter(v -> abs(v) < 5, z)
+        length(z) < 2min_points ? 1.0 : max(1.0, std(z))
+    end
 end
