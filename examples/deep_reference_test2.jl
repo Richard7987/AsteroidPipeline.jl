@@ -40,6 +40,26 @@ Expected, as before:
 3. On each sparse set, with the reference, synthetic asteroids found at
    least those without less 2, and tracklets left unidentified at most
    those without plus 1.
+
+Result, 2026-12-16 (without -> with the reference; CCDs 7, 56, 51 with the
+night 2023-03-09, 19, 3):
+
+    set      frames refs      L   unknown     found   minutes
+    bulge-d       5   12  20.08  543   75    2   17   84   31
+    bulge-e       5   12  20.17  417   82    5   16   79   34
+    bulge-f       5   12  20.20    8   46    1   12   15   31
+    sparse-b      5   12  23.62    1    1   72   72    2   15
+    sparse-c      5   12  23.56    1    1   70   72    2   14
+
+1. met: 968 -> 203 unknown over the bulge sets.
+2. met: 8 -> 45 found over the bulge sets, more in each.
+3. met: 72 -> 72 and 70 -> 72 found, 1 -> 1 unknown on each sparse set.
+Not expected: on bulge-f, the set with the fewest unidentified tracklets
+without the reference, they rose from 8 to 46.
+
+How it was run: bulge-e's first attempt stopped when the Gaia archive,
+VizieR and Data Lab all failed; the second ran through. The other sets ran
+at their first attempt.
 =#
 using AsteroidPipeline, Dates, FITSIO, HTTP, JSON, Printf, Random, Serialization
 
