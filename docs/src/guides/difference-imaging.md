@@ -32,3 +32,19 @@ back to a [`fit_moffat_psf`](@ref) model if there are too few);
 `quality_max_std` (default 1.5) leaves out a frame whose `S_corr` noise is
 far from 1 — on real ZTF data, the one frame taken through thin cloud.
 [Validation: ZTF](../validation/ztf.md) has the numbers.
+
+## A deep reference for an image set
+
+```julia
+result = analyze_set(set_paths; reference_frames=other_night_paths)
+```
+
+`reference_frames` are frames of the same field, band and detector from
+other nights (12, two from each of six nights, in the tests). Each is refit
+to Gaia and resampled onto the set's grid, their median is the reference
+([`deep_reference`](@ref)), and each frame is differenced against it by
+ZOGY for the frame-by-frame search; the stacked search keeps the set's own
+median. On DECam sets in the galactic bulge it left about a fifth of the
+unidentified tracklets and found 45 synthetic asteroids where the median
+found 8; on a sparse field it lost none, but took 15 minutes instead of 2
+([Crowded fields: a deep reference](../validation/deep-reference.md)).

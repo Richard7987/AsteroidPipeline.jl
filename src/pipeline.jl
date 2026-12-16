@@ -95,6 +95,10 @@ IASC/Pan-STARRS1 sets need:
 - `max_untrailed_speed` (pixels per day; with `trail_test`): drop a tracklet
   faster than this whose trail is too short to test, or that has no
   difference images to test it in.
+- `difference_reference` (difference path): a deep image of the field from
+  other nights on the first frame's grid ([`deep_reference`](@ref)), to
+  difference against instead of the sequence's median (see
+  [`stack_difference`](@ref)'s `reference`).
 - `min_sharpness`: drop single-pixel spikes — cosmic rays, hot pixels —
   at detection (see [`detect_sources`](@ref)); `0.3` on IASC data.
 
@@ -121,13 +125,13 @@ function run_pipeline(fits_paths::AbstractVector{<:AbstractString};
                        min_sharpness::Real=-Inf, exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                        subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
                        detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
-                       trail_test::Bool=false, max_untrailed_speed::Real=Inf)
+                       trail_test::Bool=false, max_untrailed_speed::Real=Inf, difference_reference=nothing)
     detections_per_frame, wcs_per_frame, timestamps, n_gated, astrometric_rms_px, trail = _detect_all_frames(
         fits_paths; timestamp_key, threshold, box_size, aperture_radius,
         reference, psf_threshold, psf_min_separation, quality_max_std, plate_solve_api_key,
         photometric_outlier_threshold, mask_fill_values, difference_stack,
         refine_astrometry, reference_stars, min_sharpness, exptime_key, subpixel_alignment,
-        max_background_excess, detector_artifact_radius, max_negative, trail_test)
+        max_background_excess, detector_artifact_radius, max_negative, trail_test, difference_reference)
 
     effective_min_frames = min_frames === nothing ? length(fits_paths) - n_gated : min_frames
     tracklets = link_candidates(detections_per_frame, timestamps;
@@ -175,7 +179,7 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
                              exptime_key::Union{Nothing,AbstractString}="EXPTIME",
                              subpixel_alignment::Bool=false, max_background_excess::Real=Inf,
                              detector_artifact_radius::Real=0.0, max_negative::Real=Inf,
-                             trail_test::Bool=false)
+                             trail_test::Bool=false, difference_reference=nothing)
     reference === nothing || !(mask_fill_values || difference_stack || refine_astrometry) ||
         throw(ArgumentError("mask_fill_values, difference_stack and refine_astrometry apply only " *
                             "without `reference` (the ZOGY path has its own registration and masks)"))
@@ -292,7 +296,8 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
 
     if difference_stack
         masks = all(isnothing, stacked_masks) ? nothing : stacked_masks
-        differences, diff_masks = stack_difference(stacked_images, wcs_per_frame; masks, subpixel=subpixel_alignment)
+        differences, diff_masks = stack_difference(stacked_images, wcs_per_frame; masks, subpixel=subpixel_alignment,
+                                                        reference=difference_reference)
         # No gain: a mover's shot noise is negligible at the faint end this mode is for.
         per_frame = [_merge_clusters(detect_sources(diff; threshold, box_size, aperture_radius, mask=m, min_sharpness),
                                      _CLUSTER_RADIUS, _MAX_TRAIL_EXTENT)

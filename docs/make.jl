@@ -88,6 +88,7 @@ makedocs(;
             "Other telescopes" => "validation/telescopes.md",
             "Other tools on the same data" => "validation/comparison.md",
             "Fast objects and trails" => "validation/fast.md",
+            "Crowded fields: a deep reference" => "validation/deep-reference.md",
         ],
         "Reference" => [
             "Image sets and reports" => "reference/sets.md",

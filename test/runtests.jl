@@ -217,6 +217,26 @@ end
             mx, my = round(Int, mover[k][1] + dithers[k][1]), round(Int, mover[k][2] + dithers[k][2])
             @test sp[k][my, mx] > 10 * std(sp[k][.!spm[k]])
         end
+        # a deep reference of other nights, its stars blurred wider: a source still in
+        # every frame, which the sequence's median takes for static, stands out against it
+        reference = 0.5 .* randn(ny, nx)
+        for j in 1:nx, i in 1:ny, (sx, sy) in stars_xy
+            reference[i, j] += 3000.0 * (1.5 / 2.2)^2 * exp(-((j - sx)^2 + (i - sy)^2) / (2 * 2.2^2))
+        end
+        still = (70.0, 40.0)
+        for k in 1:4, j in 1:nx, i in 1:ny
+            images[k][i, j] += 300.0 * transparency[k] * exp(-((j - still[1] - dithers[k][1])^2 + (i - still[2] - dithers[k][2])^2) / (2 * 1.5^2))
+        end
+        plain, pm = stack_difference(images, wcss; bright_star_sigma=Inf)
+        deep, dm = stack_difference(images, wcss; bright_star_sigma=Inf, reference)
+        for k in 1:4
+            dx, dy = dithers[k]
+            sx, sy = round(Int, still[1] + dx), round(Int, still[2] + dy)
+            @test plain[k][sy, sx] < 6 * std(plain[k][.!pm[k]])
+            @test deep[k][sy, sx] > 10 * std(deep[k][.!dm[k]])
+            @test deep[k][round(Int, mover[k][2] + dy), round(Int, mover[k][1] + dx)] > 10 * std(deep[k][.!dm[k]])
+        end
+        @test_throws ArgumentError stack_difference(images, wcss; reference, subpixel=true)
         B = AsteroidPipeline._bilinear
         A = [1.0 2.0; 3.0 4.0]
         @test B(A, nothing, 1.5, 1.5) ≈ 2.5 && B(A, nothing, 1.0, 2.0) ≈ 2.0

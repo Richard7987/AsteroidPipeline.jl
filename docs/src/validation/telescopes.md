@@ -257,8 +257,10 @@ synthetic asteroids found on a Pan-STARRS1 set (XY54_p10, V 18–21,
 1.71. The two overlap, and a margin in χ² would not separate
 them: the false tracklets improve it by over 100. In a field this crowded
 the residuals of stars along a line look like a trail. This is not fixed;
-removing the stars better, with a deep reference ([Deep
-references](../guides/difference-imaging.md)), is the way left.
+removing the stars better, with a deep reference, is the way left; on
+new sets of the same field it left 203 unidentified tracklets where the
+median left 968 ([Crowded fields: a deep
+reference](deep-reference.md)).
 ## 4. Results
 
 ### By set, last run

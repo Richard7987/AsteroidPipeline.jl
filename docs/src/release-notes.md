@@ -5,6 +5,17 @@ from the version picker at the top right.
 
 ## Unreleased
 
+**Added**
+
+- [`analyze_set`](@ref)'s `reference_frames`: frames of the same field and
+  band from other nights, combined into a deep reference
+  ([`deep_reference`](@ref)) that the frame-by-frame search differences
+  against by ZOGY ([`stack_difference`](@ref)'s `reference`; `difference_reference`
+  of [`run_pipeline`](@ref)). On three DECam sets in the galactic bulge,
+  968 unidentified tracklets became 203 and 8 of 300 synthetic asteroids
+  found became 45; on two sparse sets none was lost
+  ([Crowded fields: a deep reference](validation/deep-reference.md)).
+
 **Fixed**
 
 - A tracklet faster than ~210″/h whose trail is too short to test is
@@ -17,6 +28,12 @@ from the version picker at the top right.
 
 **Validation**
 
+- [Crowded fields: a deep reference](validation/deep-reference.md): two
+  tests declared beforehand. In the first, the stacked search on the
+  reference's ZOGY images found 1 synthetic asteroid of 27 on a sparse
+  field, so it now keeps the set's own template; the second, on new sets,
+  met all three expectations. On one bulge set with few false tracklets
+  they rose from 8 to 46.
 - [How faint](validation/faint.md): two other scores for the stacked
   search (the frames summed but the brightest; the same with every frame at
   1σ or more) found 39 and 84 synthetic asteroids where the faintest

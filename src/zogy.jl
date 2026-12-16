@@ -150,9 +150,11 @@ match, too few to trust a scatter estimate.
 function _astrometric_scatter(n_sources, r_sources; match_radius::Real=3.0)
     dxs = Float64[]
     dys = Float64[]
+    grid = _cells(collect(zip(r_sources.x, r_sources.y)), match_radius)
     for s in n_sources
         best_d, best = Inf, nothing
-        for r in r_sources
+        for i in _near(grid, s.x, s.y)
+            r = r_sources[i]
             d = hypot(s.x - r.x, s.y - r.y)
             if d < best_d
                 best_d, best = d, r

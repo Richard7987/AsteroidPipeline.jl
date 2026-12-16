@@ -124,3 +124,42 @@ function load_frame(path::AbstractString)
         (image=image, wcs=wcs, magzp=magzp, sigma=sigma)
     end
 end
+
+"""
+    deep_reference(paths, target_wcs, shape; reference_stars, outdir, extension=nothing, min_valid=3)
+        -> Matrix{Float64}
+
+A deep reference for [`stack_difference`](@ref)'s `reference`: frames of the
+same field and band from other nights (`paths`), each refit to Gaia
+(`reference_stars`), resampled onto the grid of `target_wcs` (`shape`,
+`(y, x)` as [`detect_sources`](@ref) takes), background-subtracted, scaled
+to a common flux level from pixels on stars, and combined by the median.
+A pixel needs `min_valid` frames; elsewhere it is `NaN`. Frames are first
+written as plain frames into `outdir` ([`plain_frame`](@ref)).
+"""
+function deep_reference(paths, target_wcs::WCSTransform, shape::NTuple{2,Integer};
+                        reference_stars, outdir::AbstractString, extension=nothing, min_valid::Integer=3)
+    n1, n2 = shape
+    cache = _SolveCache()
+    resampled = Matrix{Float64}[]
+    for p in paths
+        plain = plain_frame(p; outdir, extension)
+        image, hstr, hdr = FITS(plain, "r") do f
+            permutedims(Float64.(read(f[1]))), read_header(f[1], String), read_header(f[1])
+        end
+        mask = fill_value_mask(image)
+        w, _ = _header_or_solved_wcs(image, hstr, hdr, frame_epoch(hdr), cache; reference_stars)
+        r = only(refine_wcs_set([image], [w], reference_stars; masks=[mask]))
+        (r.refined || r.shift_only) || continue
+        raw = permutedims(image); raw[permutedims(mask)] .= NaN
+        out, valid = Reproject.reproject((raw, r.wcs), target_wcs; shape_out=(n2, n1))
+        out = permutedims(out); valid = permutedims(valid) .& isfinite.(out)
+        out[.!valid] .= NaN
+        out .-= median(out[valid])
+        push!(resampled, out)
+    end
+    length(resampled) >= min_valid ||
+        throw(ArgumentError("deep_reference: $(length(resampled)) usable frame(s); at least min_valid=$min_valid needed"))
+    scales = _flux_scales(resampled, _nanmedian_stack(resampled, min_valid))
+    return _nanmedian_stack([r ./ s for (r, s) in zip(resampled, scales)], min_valid)
+end

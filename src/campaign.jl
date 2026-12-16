@@ -656,6 +656,13 @@ are noise lined up), `known`
 `report`, `report_kind` (`:blank`, `:candidates` or `:unreliable`) and
 `warnings`.
 
+`reference_frames`, paths to frames of the same field and band from other
+nights, gives the frame-by-frame search a deep reference to difference
+against ([`deep_reference`](@ref), [`stack_difference`](@ref)'s `reference`);
+the stacked search keeps the sequence's own template: on the reference's
+ZOGY significance images it found 1 synthetic asteroid of the 27 it found
+without (examples/deep_reference_test.jl).
+
 With `star_test` (the default), the points of the frame-by-frame search
 that lie within their frame's FWHM of a Gaia star as bright as they are
 or brighter are taken out, as what the subtraction left of that star, and a
@@ -669,7 +676,7 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
                      header=(;), name=nothing,
                      extract_to::AbstractString=dirname(abspath(source isa AbstractString ? source : first(source))),
                      config=nothing, reference_stars=nothing, stack::Bool=true, extension=nothing,
-                     star_test::Bool=true, faint_test::Bool=true, progress=(stage, fraction) -> nothing)
+                     star_test::Bool=true, faint_test::Bool=true, progress=(stage, fraction) -> nothing, reference_frames=nothing)
     warnings = String[]
     _KNOWN_FROM_JPL[] = false
     progress(:extract, 0.0)
@@ -734,7 +741,10 @@ function _analyze_set(source; workdir::AbstractString, observatory::AbstractStri
         progress(:search, 0.3)
         cfg = something(config, pipeline_config(_pixel_scale_arcsec(wcs[used[1]], image_size); n_frames=length(used),
                                                       image_size, epochs=epochs[used]))
-        found = run_pipeline(cleaned[used]; cfg..., reference_stars=stars)
+        deep = reference_frames === nothing ? nothing :
+               deep_reference(reference_frames, wcs[used[1]], image_size; reference_stars=stars,
+                              outdir=mkpath(joinpath(cleaned_dir, "reference")), extension)
+        found = run_pipeline(cleaned[used]; cfg..., reference_stars=stars, difference_reference=deep)
         if stack
             progress(:stack, 0.6)
             extra = _stacked_tracklets(cleaned[used], wcs[used], epochs[used], found, cfg.match_radius,

@@ -1,8 +1,8 @@
 """
     stack_difference(images, wcss; masks=nothing, min_valid::Integer=3,
                      bright_star_sigma::Real=50.0, bright_star_radius::Integer=4,
-                     halo_factor::Real=3.0, noise_box::Integer=128, subpixel::Bool=false)
-        -> (differences, masks)
+                     halo_factor::Real=3.0, noise_box::Integer=128, subpixel::Bool=false,
+                     reference=nothing) -> (differences, masks)
 
 Difference each frame of a short same-field sequence against the
 per-pixel median of the whole sequence — a numerical version of the
@@ -40,6 +40,16 @@ bilinear interpolation both ways. Off by default: on objects injected into
 IASC sets it halved the spurious tracklets near bright stars but recovered
 5-9% fewer objects, as interpolation smooths faint ones too.
 
+`reference`, a deep image of the same field from other nights on the first
+frame's grid (`NaN` where it has no data; see [`deep_reference`](@ref)),
+replaces the sequence's median: each frame, scaled to it, is differenced
+against it by ZOGY ([`zogy_subtract`](@ref)), whose `S_corr` matches the
+two PSFs and allows for the registration's error about stars, and that is
+the difference image, normalized as above. A source in every frame of the
+sequence, which the median takes for static, then stands out too; in a
+crowded field the seeing's change between frames, which leaves the median
+residuals around every star, is matched.
+
 Returns each frame's normalized difference image, in that frame's
 **own** pixel grid (so its own WCS still applies to detections on it),
 and each frame's mask of pixels with no valid difference.
@@ -47,8 +57,10 @@ and each frame's mask of pixels with no valid difference.
 function stack_difference(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss;
                           masks=nothing, min_valid::Integer=3,
                           bright_star_sigma::Real=50.0, bright_star_radius::Integer=4,
-                          halo_factor::Real=3.0, noise_box::Integer=128, subpixel::Bool=false)
+                          halo_factor::Real=3.0, noise_box::Integer=128, subpixel::Bool=false,
+                          reference=nothing)
     n = length(images)
+    reference === nothing || !subpixel || throw(ArgumentError("`reference` aligns by whole pixels; subpixel=true does not apply"))
     n >= min_valid || throw(ArgumentError("stack_difference needs at least min_valid=$min_valid frames, got $n"))
     length(wcss) == n || throw(ArgumentError("images and wcss must have the same length"))
     masks === nothing && (masks = [falses(size(img)) for img in images])
@@ -79,16 +91,13 @@ function stack_difference(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss
         end
     end
 
-    template = _nanmedian_stack(aligned, min_valid)
-    # flux scale per frame, from pixels clearly on stars in the template
-    tvalid = filter(!isnan, template)
-    tnoise = 1.4826 * median(abs.(tvalid .- median(tvalid)))
-    bright = .!isnan.(template) .& (template .> 20 * tnoise)
-    scales = map(aligned) do a
-        sel = bright .& .!isnan.(a)
-        count(sel) < 20 ? 1.0 : median(a[sel] ./ template[sel])
+    if reference === nothing
+        scales = _flux_scales(aligned, _nanmedian_stack(aligned, min_valid))
+        template = _nanmedian_stack([a ./ s for (a, s) in zip(aligned, scales)], min_valid)
+    else
+        template = reference .- median(filter(!isnan, reference))
+        scales = _flux_scales(aligned, template)
     end
-    template = _nanmedian_stack([a ./ s for (a, s) in zip(aligned, scales)], min_valid)
 
     differences = Matrix{Float64}[]
     out_masks = BitMatrix[]
@@ -98,8 +107,16 @@ function stack_difference(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss
         diff = zeros(nk1, nk2)
         invalid = trues(nk1, nk2)
         fdx, fdy = fshifts[k]
+        proper = reference === nothing ? nothing : _proper_difference(aligned[k], scales[k] .* template)
         for jj in 1:nk2, ii in 1:nk1
-            if subpixel
+            if proper !== nothing
+                i, j = ii - dy, jj - dx
+                (1 <= i <= n1 && 1 <= j <= n2) || continue
+                (isnan(proper[i, j]) || masks[k][ii, jj]) && continue
+                diff[ii, jj] = proper[i, j]
+                invalid[ii, jj] = false
+                continue
+            elseif subpixel
                 t = _bilinear(template, nothing, ii - fdy, jj - fdx)
             else
                 i, j = ii - dy, jj - dx
@@ -112,6 +129,11 @@ function stack_difference(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss
         end
         dvalid = diff[.!invalid]
         dnoise = isempty(dvalid) ? 0.0 : 1.4826 * median(abs.(dvalid .- median(dvalid)))
+        if proper !== nothing
+            # the mask's level is in the template's units, as the plain difference's noise is
+            plain = filter(!isnan, aligned[k] .- scales[k] .* template)
+            dnoise = isempty(plain) ? 0.0 : 1.4826 * median(abs.(plain .- median(plain)))
+        end
         _mask_bright!(invalid, template, shifts[k], scales[k] * bright_star_sigma * dnoise,
                       bright_star_radius, halo_factor)
         diff[invalid] .= 0.0
@@ -119,6 +141,30 @@ function stack_difference(images::AbstractVector{<:AbstractMatrix{<:Real}}, wcss
         push!(out_masks, invalid)
     end
     return differences, out_masks
+end
+
+# ZOGY's `S_corr` of `new` against `ref` (background-subtracted,
+# same grid, NaN = invalid), NaN where either is invalid.
+function _proper_difference(new, ref)
+    bad = isnan.(new) .| isnan.(ref)
+    n = ifelse.(bad, 0.0, new); r = ifelse.(bad, 0.0, ref)
+    noise(a) = 1.4826 * median(abs.(a[.!bad] .- median(a[.!bad])))
+    _, S = zogy_subtract(n, r; psf_n=estimate_psf(n), psf_r=estimate_psf(r), sigma_n=noise(n), sigma_r=noise(r),
+                         n_sources=detect_sources(n; threshold=10.0, mask=bad),
+                         r_sources=detect_sources(r; threshold=10.0, mask=bad))
+    S[bad] .= NaN
+    return S
+end
+
+# Each frame's flux scale against `template`, from pixels clearly on stars in it.
+function _flux_scales(aligned, template)
+    tvalid = filter(!isnan, template)
+    tnoise = 1.4826 * median(abs.(tvalid .- median(tvalid)))
+    bright = .!isnan.(template) .& (template .> 20 * tnoise)
+    return map(aligned) do a
+        sel = bright .& .!isnan.(a)
+        count(sel) < 20 ? 1.0 : median(a[sel] ./ template[sel])
+    end
 end
 
 function _nanmedian_stack(stack, min_valid::Integer)
