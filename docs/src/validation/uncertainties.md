@@ -19,7 +19,10 @@ noise in empty apertures, their deviation is 1.06 (robust 0.97), and 1.15
 mean offset of 0.05″, which were the test's: placed through the same fit as
 the search's, the errors are smaller than the uncertainties and the offset
 is gone. A first model of the position uncertainty was 4 times too small and
-was changed; every run is reported below.
+was changed; every run is reported below. On ZTF the uncertainties were
+short; scaled by the frames' own stars, on 18 ZTF sets not used before
+they give 1.00 against JPL (150 points) and 1.16 on synthetic asteroids,
+and 1.16 here (section 4).
 
 ## 1. What is given
 
@@ -34,6 +37,13 @@ Gaia stars about it, per axis. The fit is affine, so the field's distortion
 stays in its residuals, and a target's position carries it as a star's does.
 Where only an offset was fitted the uncertainty is unknown (`NaN`, an empty
 field in the ADES report).
+
+The two are then scaled by the frames' own stars. Isolated Gaia stars (no
+neighbour within 6″) are measured as a candidate is, and their errors over
+that uncertainty are grouped by the share of the two parts (the bound over
+the fit's term: under 0.5, 0.5–0.8, 0.8–1.25, 1.25–2, over 2). A group's
+deviation, never below 1 and only with 60 stars or more, scales a
+candidate's uncertainty in it (section 4).
 
 ## 2. Synthetic asteroids
 
@@ -198,13 +208,56 @@ At version 1.8.0, same expectations: the 45 numbered points the same,
 −0.000 ± 0.012″ in Dec. Met. 2019 UA185 was 10° off again and is now
 left out by the script.
 
-## 4. What it means
+## 4. Scaled by the frames' stars
+
+On ZTF, catalogued asteroids against JPL had a deviation of 1.84 on 23
+points, and synthetic asteroids on ZTF and Las Cumbres 1.43 ([Other
+telescopes](telescopes.md)). Isolated Gaia stars on the same frames,
+measured as a candidate is, had a deviation of 0.8–1.1 where the fit's
+term dominates, 1.1–1.5 where it and the bound are alike, and 0.35–1.1
+where the bound dominates, on every instrument. A candidate's uncertainty
+is now scaled by its frames' stars at the same share of the two (section
+1).
+
+**Design**, declared before running (`examples/position_uncertainty_test.jl`),
+after developing the scaling on the sets of [Other telescopes](telescopes.md):
+20 ZTF sequences of November 2023 not used before, drawn at random (|b| ≥
+20°, within 15° of the ecliptic), one quadrant and 5 exposures each,
+searched with the defaults, with the scaling and without it, and again with
+100 synthetic asteroids. Expected: (1) catalogued asteroids against JPL
+with a deviation at most 1.5 and closer to 1 than without the scaling, on
+40 points or more; (2) synthetic asteroids at most 1.5, 90% within 2; (3)
+the other telescopes' expectations on positions met on every instrument,
+none below 0.8; (4) on the Pan-STARRS1 sets of section 2, the positions'
+deviation and robust deviation between 0.8 and 1.25.
+
+| | Points | Deviation (robust) | Within 2 | Result |
+|:--|--:|--:|--:|:--|
+| 1. ZTF, catalogued against JPL | 150 (33 asteroids) | 1.00 (0.83); without the scaling 1.23 (0.94) | | met |
+| 2. ZTF, synthetic | 2,587 | 1.16 (0.84) | 92% | met |
+| 3. other telescopes, synthetic | 933, 1,182, 679 | ZTF 1.09, Las Cumbres 1.19, DECam 1.24 | 92–93% | met |
+| 3. other telescopes, against JPL | 23, 31, 8 | ZTF 1.44, Las Cumbres 0.87, DECam 1.33 | | met |
+| 4. Pan-STARRS1, synthetic | 1,906 | 1.16 (0.87) | 94% | met |
+
+Two of the 20 sequences were left out because IRSA served fewer than 4
+exposures; none of the 18 searched was marked unreliable. Two failed in the
+first pass when Gaia's archive answered with a web page, and ran unchanged
+at their first retry.
+
+Not expected: without the scaling, the new ZTF sets gave 1.23, not 1.84;
+much of that figure was its 23 points' own. On Pan-STARRS1 the scaling
+changed the positions little (1.17 → 1.16), as its stars were already
+near 1. DECam had 8 catalogued points against JPL where it had 12; the
+scaling does not change what is identified, and the cause was not traced.
+
+## 5. What it means
 
 On catalogued numbered asteroids, where the truth is independent of the
 pipeline, the positions have no offset at this level and their
 uncertainties are the right size: the reported `rmsRA` and `rmsDec` can be
 taken as they are. The sample is small, 45 points of 12 asteroids on one
-telescope. The offset and the larger errors first measured on synthetic asteroids were
+telescope, and 150 points of 33 asteroids on 18 ZTF sets once the
+uncertainties are scaled by the frames' stars. The offset and the larger errors first measured on synthetic asteroids were
 the test's: with the frames fitted together for both, they are gone. The magnitude uncertainties, with the photometry of the fourth run, are
 the right size on Pan-STARRS1, DECam and Las Cumbres; on ZTF a few points
 remain far off ([Other telescopes](telescopes.md)).

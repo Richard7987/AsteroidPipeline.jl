@@ -89,13 +89,21 @@ searched is set by the field and the sequence, with a test of the trail a
 fast tracklet must leave; the stacked search scores a track near a mask on
 the other frames, and its threshold is measured on the scrambled tracks
 that pass its tests; the FWHM, the trail test and the linking were made
-faster with the same results). The expectations are not changed.=#
+faster with the same results). The expectations are not changed.
+
+Run again with the positions' uncertainties scaled by the frames' own
+stars (2026-12-16), same sets, seeds and settings, into uncertainty_test8;
+the expectation of that run is declared in
+examples/position_uncertainty_test.jl (its 4).
+Result: positions 1906 points, deviation 1.16, robust 0.87, 94% within 2,
+met; magnitudes 1.13, robust 1.02, 0.2% beyond 5.
+=#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
 const SETS = ["XY14_p10", "XY15_p01", "XY25_p10", "XY26_p01", "XY42_p11", "XY45_p01", "XY45_p10",
               "XY45_p11", "XY54_p10", "XY72_p01", "XY72_p11", "XY73_p00", "XY73_p01"]
 const DATA = joinpath(@__DIR__, "..", "data", "real", "iasc")
-const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test7")
+const CACHE = joinpath(@__DIR__, "..", "data", "real", "uncertainty_test8")
 const PROGRESS = joinpath(homedir(), ".claude", "progress", "a1-uncertainty")
 
 orbits = read_mpcorb(download_mpcorb())

@@ -17,11 +17,14 @@ The results:
   Pan-STARRS1 (0.95).
 - **Catalogued asteroids** are found as often as synthetic ones of the same
   brightness.
-- **Positions and their uncertainties** hold on synthetic asteroids on
-  DECam; on ZTF and Las Cumbres the errors over the uncertainties have a
-  deviation of 1.46–1.48, with 87–88% within 2.
-- **Against JPL**, the catalogued asteroids' positions hold on DECam and
-  Las Cumbres but not on ZTF: a deviation of 1.84 on 23 points.
+- **Positions and their uncertainties** hold on synthetic asteroids on all
+  three since the uncertainties are scaled by the frames' own stars (tenth
+  run): the errors over them have a deviation of 1.09–1.24, with 92–93%
+  within 2, where ZTF and Las Cumbres had 1.43.
+- **Against JPL**, the catalogued asteroids' positions hold on all three:
+  deviations 1.44 (ZTF, 23 points), 0.87 (Las Cumbres, 31) and 1.33 (DECam,
+  8), where ZTF had 1.84. On 18 new ZTF sets, 1.00 on 150 points
+  ([Uncertainties](uncertainties.md)).
 - **False candidates.** At most 2 unidentified tracklets per set were
   expected. In the second run there were 4.5 to 1,000 per set, nearly all on
   crowded fields: stars left by the subtraction, faint noise, and fields
@@ -261,6 +264,19 @@ removing the stars better, with a deep reference, is the way left; on
 new sets of the same field it left 203 unidentified tracklets where the
 median left 968 ([Crowded fields: a deep
 reference](deep-reference.md)).
+
+**Tenth run: uncertainties scaled by the frames' stars.** The Gaia stars
+of section 6 showed the uncertainty short where the fit's term and the
+Cramér–Rao bound are alike. A candidate's uncertainty is now scaled by how
+far isolated Gaia stars on the same frames, measured as a candidate is, fall
+from theirs at the same share of the two terms (never less), and every set
+was run again, declared before running in
+`examples/position_uncertainty_test.jl`: expectations 4 and 5 met on every
+instrument, none of those deviations below 0.8. All were met (table
+below). Nothing else was changed; DECam had 8 catalogued points against
+JPL where the ninth run had 12, and 227.3 unidentified tracklets per set
+where it had 227.0, neither traced.
+
 ## 4. Results
 
 ### By set, last run
@@ -297,16 +313,17 @@ one; that check now looks only at those sharing a point.
 ### Expectations, by run
 
 The first run's value is given first, then the second's, then the fourth's,
-then the seventh's, the eighth's (1.8.0) and the ninth's, the last.
+then the seventh's, the eighth's (1.8.0), the ninth's and the tenth's, the
+last (scaled uncertainties).
 
 | | ZTF | Las Cumbres | DECam |
 |:--|:--|:--|:--|
-| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18 → −0.62 → −0.62 → −0.62: met | −0.78 → −0.78 → −0.82 → −0.78 → −0.78 → −0.78: met | −0.90 → −0.90 → −0.90 → −0.94 → −0.94 → −0.94: met |
-| 2. catalogued against synthetic | met (all six runs) | met (all six runs) | met (all six runs) |
-| 3. unidentified per set | 10.2 → 8.5 → 0.3 → 0.2 → 0.3 → 0.3: met | 4.5 → 4.5 → 1.0 → 0.8 → **3.8** → 1.2: met | 1,000 → 1,000 → 43.0 → 37.0 → 234.7 → 227.0: **not met** |
-| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92% → 1.46, 87% → 1.43, 88% → 1.43, 88%: **not met** | 1.49, 90% → 1.47, 90% → 1.47, 90% → 1.48, 88% → 1.45, 88% → 1.43, 88%: **not met** | 1.16, 92% → 1.19, 92% → 1.22, 92% → 1.28, 92% → 1.24, 92% → 1.24, 92%: met |
-| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23) → 1.84 (23) → 1.84 (23) → 1.84 (23): **not met** | 1.44 (27) → 1.20 (27) → 1.20 (27) → 1.06 (31) → 1.06 (31) → 1.06 (31): met | 1.40 (8) → 1.19 (12) → 1.19 (12) → 1.14 (12) → 1.14 (12) → 1.14 (12): met |
-| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) → 1.39 (0.78) → 1.41 (0.78) → 1.41 (0.78) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) → 1.21 (0.90) → 1.18 (0.89) → 1.17 (0.88) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) → 0.98 (0.86) → 0.98 (0.86) → 0.98 (0.86) |
+| 1. V50 frame by frame, median | −0.71 (5 sets) → −1.00 → −1.18 → −0.62 → −0.62 → −0.62 → −0.62: met | −0.78 → −0.78 → −0.82 → −0.78 → −0.78 → −0.78 → −0.78: met | −0.90 → −0.90 → −0.90 → −0.94 → −0.94 → −0.94 → −0.94: met |
+| 2. catalogued against synthetic | met (all seven runs) | met (all seven runs) | met (all seven runs) |
+| 3. unidentified per set | 10.2 → 8.5 → 0.3 → 0.2 → 0.3 → 0.3 → 0.3: met | 4.5 → 4.5 → 1.0 → 0.8 → **3.8** → 1.2 → 1.2: met | 1,000 → 1,000 → 43.0 → 37.0 → 234.7 → 227.0 → 227.3: **not met** |
+| 4. synthetic, positions: deviation, within 2 | 1.38, 91% → 1.36, 92% → 1.39, 92% → 1.46, 87% → 1.43, 88% → 1.43, 88% → 1.09, 93%: met | 1.49, 90% → 1.47, 90% → 1.47, 90% → 1.48, 88% → 1.45, 88% → 1.43, 88% → 1.19, 92%: met | 1.16, 92% → 1.19, 92% → 1.22, 92% → 1.28, 92% → 1.24, 92% → 1.24, 92% → 1.24, 92%: met |
+| 5. catalogued against JPL: deviation (points) | 1.67 (23) → 1.67 (23) → 1.67 (23) → 1.84 (23) → 1.84 (23) → 1.84 (23) → 1.44 (23): met | 1.44 (27) → 1.20 (27) → 1.20 (27) → 1.06 (31) → 1.06 (31) → 1.06 (31) → 0.87 (31): met | 1.40 (8) → 1.19 (12) → 1.19 (12) → 1.14 (12) → 1.14 (12) → 1.14 (12) → 1.33 (8): met |
+| synthetic, magnitudes: deviation (robust) | 4.04 (1.11) → 3.06 (0.73) → 2.79 (0.71) → 1.39 (0.78) → 1.41 (0.78) → 1.41 (0.78) → 1.41 (0.78) | 5.51 (1.17) → 1.18 (0.85) → 1.13 (0.85) → 1.21 (0.90) → 1.18 (0.89) → 1.17 (0.88) → 1.17 (0.88) | 3.05 (1.17) → 0.88 (0.84) → 0.89 (0.84) → 0.98 (0.86) → 0.98 (0.86) → 0.98 (0.86) → 0.98 (0.86) |
 
 ZTF's third run had 4.2 unidentified tracklets per set, DECam's 43.3. On
 Las Cumbres, expectation 4's deviation is within 1.5 but the fraction
@@ -371,10 +388,10 @@ found.
 **What holds.** On instruments of 1.01 to 0.263″/px and apertures of 0.4 to
 4 m, with nothing set for them, the search reaches the same depth relative
 to the frames' limit as on Pan-STARRS1. It finds catalogued asteroids as
-often as synthetic ones. Its position uncertainties hold on synthetic
-asteroids on DECam and are 1.5 times too small on ZTF and Las Cumbres.
-Against JPL they hold on DECam and Las Cumbres, on small samples (12 and 31
-points).
+often as synthetic ones. Its position uncertainties, scaled by the frames'
+own stars, hold on synthetic asteroids on all three (1.09–1.24); before
+that scaling they were 1.4 times too small on ZTF and Las Cumbres. Against
+JPL they hold on all three, on small samples (23, 31 and 8 points).
 
 **False candidates.** In the second run the search left too many on
 crowded fields: 34 and 17 on ZTF's f0382_c06 and c13, 13 on Las Cumbres'
@@ -416,9 +433,11 @@ with the uncertainty a candidate there would get
 the Cramér–Rao bound dominates (0.95–1.03 and 0.71–1.06), and 1.19–1.46
 times their uncertainty where the two are alike. Las Cumbres' stars are
 there too, at 1.23 and 1.31. The uncertainty is short at intermediate
-signal-to-noise on every instrument tried, a little more on ZTF; what is
-left of ZTF's 1.84 is its few catalogued asteroids' own, and more ZTF sets
-are needed to tell. Its magnitudes' deviation is 1.39, robustly 0.78.
+signal-to-noise on every instrument tried, a little more on ZTF; what was
+left of ZTF's 1.84 was its few catalogued asteroids' own. With the
+uncertainty scaled by those stars it is 1.44; on 18 new ZTF sets the
+deviation was 1.23 without the scaling and 1.00 with it, on 150 points of
+33 asteroids ([Uncertainties](uncertainties.md)). Its magnitudes' deviation is 1.39, robustly 0.78.
 
 **Not tested here:** fields far from the ecliptic, and instruments other
 than these three.

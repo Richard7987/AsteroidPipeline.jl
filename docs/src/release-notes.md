@@ -16,6 +16,17 @@ from the version picker at the top right.
   found became 45; on two sparse sets none was lost
   ([Crowded fields: a deep reference](validation/deep-reference.md)).
 
+**Changed**
+
+- A position's uncertainty (`pos_err` of [`analyze_set`](@ref)'s
+  `candidates`, and the ADES report's `rmsRA` and `rmsDec`) is scaled by
+  how far isolated Gaia stars on the same frames, measured the same way,
+  fall from theirs at the same share of the centroid's bound and the fit's
+  scatter (never less). On ZTF, catalogued asteroids against JPL went from
+  1.84 to 1.44 times their uncertainty, and synthetic asteroids on ZTF and
+  Las Cumbres from 1.43 to 1.09 and 1.19
+  ([Uncertainties](validation/uncertainties.md), section 4).
+
 **Fixed**
 
 - A tracklet faster than ~210″/h whose trail is too short to test is
@@ -28,6 +39,11 @@ from the version picker at the top right.
 
 **Validation**
 
+- [Uncertainties](validation/uncertainties.md): the scaled uncertainties,
+  declared beforehand, on 18 ZTF sets not used before: 1.00 against JPL
+  (150 points, 1.23 without the scaling), 1.16 on 2,587 points of synthetic
+  asteroids; on the other telescopes and on Pan-STARRS1 (1.16) all
+  expectations met.
 - [Crowded fields: a deep reference](validation/deep-reference.md): two
   tests declared beforehand. In the first, the stacked search on the
   reference's ZOGY images found 1 synthetic asteroid of 27 on a sparse
