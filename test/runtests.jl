@@ -3246,14 +3246,14 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         end
         radec = [pix_to_world(w, [x, y]) for (x, y) in xy]
         frame = (image=img, mask=falses(n, n), wcs=w, gain=1.0, fwhm=1.3 * 2.355, sky=5.0, scale=1.0, fit_err=0.05)
-        exact = P._star_error_scales([frame], Table(ra=first.(radec), dec=last.(radec)))
-        off = P._star_error_scales([frame], Table(ra=[r[1] + 0.4 / 3600 / cosd(20) * randn(rng) for r in radec],
+        exact = AsteroidPipeline._star_error_scales([frame], Table(ra=first.(radec), dec=last.(radec)))
+        off = AsteroidPipeline._star_error_scales([frame], Table(ra=[r[1] + 0.4 / 3600 / cosd(20) * randn(rng) for r in radec],
                                                   dec=[r[2] + 0.4 / 3600 * randn(rng) for r in radec]))
-        @test length(exact) == length(P._STAR_SCALE_EDGES) + 1
+        @test length(exact) == length(AsteroidPipeline._STAR_SCALE_EDGES) + 1
         @test all(>=(1.0), exact) && all(>=(1.0), off)
         @test maximum(off) > 2 && maximum(off) > maximum(exact)
-        @test all(==(1.0), P._star_error_scales([frame], Table(ra=first.(radec)[1:20], dec=last.(radec)[1:20])))
-        @test all(==(1.0), P._star_error_scales([nothing], Table(ra=first.(radec), dec=last.(radec))))
+        @test all(==(1.0), AsteroidPipeline._star_error_scales([frame], Table(ra=first.(radec)[1:20], dec=last.(radec)[1:20])))
+        @test all(==(1.0), AsteroidPipeline._star_error_scales([nothing], Table(ra=first.(radec), dec=last.(radec))))
     end
 
 end
