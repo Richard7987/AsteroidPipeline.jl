@@ -62,9 +62,9 @@ none marked unreliable.
    0.87 (31), DECam 1.33 (8).
 4. met: 1906 points, deviation 1.16, robust 0.87, 94% within 2.
 Not expected: without the scaling the new ZTF sets ran 1.23, not the 1.84
-of the 23 points that motivated the change (6 objects). DECam had 8
-catalogued points against JPL where the ninth run had 12; the scaling does
-not change what is identified, and why was not traced.
+of the 23 points that motivated the change. DECam had 8 catalogued
+points against JPL where the ninth run had 12; the scaling does not change
+what is identified, and why was not traced.
 
 How it was run: two sets (f0421_c06_q2, f0472_c01_q4) failed in the first
 pass when Gaia's TAP service answered with a web page instead of a table;
