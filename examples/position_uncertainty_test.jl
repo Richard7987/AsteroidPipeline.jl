@@ -50,6 +50,25 @@ Expected:
 4. examples/uncertainty_test.jl run again on its Pan-STARRS1 sets (cache
    data/real/uncertainty_test8): the positions' deviation and robust
    deviation between 0.8 and 1.25.
+
+Result, 2026-12-17. Of the 20 sequences, 2 (f0472_c03_q1, f0369_c05_q3)
+were left out because IRSA served fewer than 4 exposures; 18 were searched,
+none marked unreliable.
+1. met: 150 points of 33 catalogued asteroids, deviation 1.00 (robust
+   0.83); without the scaling 1.23 (robust 0.94).
+2. met: 2587 injected points, deviation 1.16 (robust 0.84), 92% within 2.
+3. met: injected ZTF 1.09 (93% within 2), Las Cumbres 1.19 (92%), DECam
+   1.24 (92%); catalogued against JPL ZTF 1.44 (23 points), Las Cumbres
+   0.87 (31), DECam 1.33 (8).
+4. met: 1906 points, deviation 1.16, robust 0.87, 94% within 2.
+Not expected: without the scaling the new ZTF sets ran 1.23, not the 1.84
+of the 23 points that motivated the change (6 objects). DECam had 8
+catalogued points against JPL where the ninth run had 12; the scaling does
+not change what is identified, and why was not traced.
+
+How it was run: two sets (f0421_c06_q2, f0472_c01_q4) failed in the first
+pass when Gaia's TAP service answered with a web page instead of a table;
+both ran again unchanged at their first retry, after the other sets.
 =#
 using AsteroidPipeline, CSV, Dates, FITSIO, HTTP, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline

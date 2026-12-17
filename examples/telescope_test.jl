@@ -208,6 +208,10 @@ Run again with the positions' uncertainties scaled by the frames' own
 stars (2026-12-16), every set, same seeds and settings, into
 telescope_test10; the expectations of that run are declared in
 examples/position_uncertainty_test.jl (its 3).
+Result: expectations 4 and 5 met on every instrument (injected ZTF 1.09,
+Las Cumbres 1.19, DECam 1.24; against JPL 1.44, 0.87 and 1.33). Unidentified
+per set: ZTF 0.3, Las Cumbres 1.2, DECam 227.3. DECam had 8 catalogued
+points against JPL, 12 in the ninth run; not traced.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics
 const P = AsteroidPipeline

@@ -95,6 +95,8 @@ Run again with the positions' uncertainties scaled by the frames' own
 stars (2026-12-16), same sets, seeds and settings, into uncertainty_test8;
 the expectation of that run is declared in
 examples/position_uncertainty_test.jl (its 4).
+Result: positions 1906 points, deviation 1.16, robust 0.87, 94% within 2,
+met; magnitudes 1.13, robust 1.02, 0.2% beyond 5.
 =#
 using AsteroidPipeline, Printf, Random, Serialization, Statistics
 
