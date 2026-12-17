@@ -29,6 +29,13 @@ from the version picker at the top right.
 
 **Fixed**
 
+- Gaia DR3 queries: a query a service gives up on as too long (HTTP 408)
+  is split by magnitude, where the whole search failed; an answer cut short
+  is split counting only one half of each split, where each part was
+  downloaded again; retries wait 10 and 20 s, and when every copy of the
+  catalogue fails they are all asked again after 2 and 10 minutes. Two of 20
+  ZTF sets had failed this way in one test
+  ([Uncertainties](validation/uncertainties.md), section 4).
 - A tracklet faster than ~210″/h whose trail is too short to test is
   dropped (`max_untrailed_speed` of [`pipeline_config`](@ref)). Version
   1.8.0 searched faster speeds and tested their trails, but on short

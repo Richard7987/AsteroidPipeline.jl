@@ -58,7 +58,7 @@ function gaia_reference_stars(ra::Real, dec::Real, radius_deg::Real;
     text = cached !== nothing && isfile(cached) ? read(cached, String) : nothing
     if text === nothing
         _OFFLINE[] && throw(OfflineAnswerMissing("Gaia DR3"))
-        text = _first_answer(services)
+        text = _answer_in_rounds(services, _GAIA_ROUND_WAITS[])
         if cached !== nothing
             mkpath(cache)
             tmp = tempname(cache)
@@ -86,20 +86,72 @@ end
 
 # A TAP service may cut an answer at its own row limit and say so only in a
 # VOTable: an answer of 1000 rows or more is counted, and split by magnitude
-# until each part is whole.
+# until each part is whole. A part the service gives up on as too long (408)
+# is split too.
 function _complete_answer(ask, count, lo, hi, open)
-    text = ask(lo, hi, open)
+    text = _asked(ask, lo, hi, open)
+    text === nothing && return _halves(ask, count, lo, hi, open, _counted(count, lo, hi, open), nothing)
     rows = _line_count(text) - 1
     rows < 1000 && return text
-    total = parse(Int, strip(split(strip(count(lo, hi, open)), '\n')[end]))
+    total = _counted(count, lo, hi, open)
     rows >= total && return text
+    return _halves(ask, count, lo, hi, open, total, rows)
+end
+
+# `total` rows in G lo to hi, asked whole when under the service's limit
+# `cap` (unknown: `nothing`), else in halves; only the upper half is counted
+# and the lower is what is left, so nothing is downloaded twice.
+function _answer_in_parts(ask, count, lo, hi, open, total, cap)
+    if cap === nothing || total < cap
+        text = _asked(ask, lo, hi, open)
+        if text !== nothing
+            rows = _line_count(text) - 1
+            (rows >= total || rows < 1000) && return text
+            cap = rows
+        end
+    end
+    return _halves(ask, count, lo, hi, open, total, cap)
+end
+
+# The same, asked as two halves by magnitude
+function _halves(ask, count, lo, hi, open, total, cap)
     mid = round((lo + hi) / 2; digits=3)
-    lo < mid < hi || throw(TAPServiceError("cut short at $rows of $total rows, even in G $lo to $hi"))
-    upper = _complete_answer(ask, count, mid, hi, true)
-    lower = _complete_answer(ask, count, lo, mid, open)
+    lo < mid < hi || throw(TAPServiceError("cut short or timed out, $total rows even in G $lo to $hi"))
+    upper_total = _counted(count, mid, hi, true)
+    upper = _answer_in_parts(ask, count, mid, hi, true, upper_total, cap)
+    lower = _answer_in_parts(ask, count, lo, mid, open, total - upper_total, cap)
     body = split(upper, '\n'; limit=2)
     return rstrip(lower, '\n') * "\n" * (length(body) == 2 ? body[2] : "")
 end
+
+# The answer, or `nothing` where the service gave up on the query as too long
+function _asked(ask, lo, hi, open)
+    try
+        return ask(lo, hi, open)
+    catch e
+        _is_query_timeout(e) || rethrow()
+        return nothing
+    end
+end
+
+_counted(count, lo, hi, open) = parse(Int, strip(split(strip(count(lo, hi, open)), '\n')[end]))
+
+# `_first_answer(services)`, asked again after each of `waits` seconds while
+# every copy fails: the outages met lasted from minutes to a day.
+function _answer_in_rounds(services, waits)
+    for w in waits
+        try
+            return _first_answer(services)
+        catch e
+            (_is_service_failure(e) || _is_access_refused(e)) || rethrow()
+            @warn "every copy of Gaia DR3 failed; asking again in $(round(Int, w)) s" exception = e
+            sleep(w)
+        end
+    end
+    return _first_answer(services)
+end
+
+const _GAIA_ROUND_WAITS = Ref((120.0, 600.0))
 
 _line_count(text) = count(==('\n'), text) + !endswith(text, '\n')
 
