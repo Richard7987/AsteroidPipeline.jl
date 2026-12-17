@@ -92,7 +92,8 @@ end
 function _tap_text(url::AbstractString, query::AbstractString)
     make_body() = HTTP.Form(Dict(
         "REQUEST" => "doQuery", "LANG" => "ADQL", "FORMAT" => "csv", "QUERY" => query))
-    return _with_retries(_TAP_ATTEMPTS) do
+    retryable(e) = _is_service_failure(e) && !_is_query_timeout(e)
+    return _with_retries(_TAP_ATTEMPTS; retryable, backoff=_TAP_BACKOFF) do
         _tap_answered(String(HTTP.post(url, [], make_body(); read_idle_timeout=_CATALOG_IDLE_TIMEOUT).body))
     end
 end
@@ -175,17 +176,22 @@ function _with_deadline(f, seconds::Real)
 end
 
 const _TAP_ATTEMPTS = 3
+const _TAP_BACKOFF = 10.0
+
+# A query the service gave up on as too long (408): asked again whole it
+# would fail again, so it is split instead (_complete_answer).
+_is_query_timeout(e) = e isa HTTP.StatusError && e.status == 408
 
 """
     _is_service_failure(e) -> Bool
 
 Whether `e` is the catalog *service* failing — unreachable, reset, TLS
-or protocol trouble, a timeout, a 5xx status — which a retry (or another
-copy of the catalog) can get past, as opposed to a 4xx status, which
-means the query itself is wrong and would fail anywhere.
+or protocol trouble, a timeout (408 among them), a 5xx status — which a
+retry (or another copy of the catalog) can get past, as opposed to another
+4xx status, which means the query itself is wrong and would fail anywhere.
 """
 _is_service_failure(e) = e isa Base.IOError || e isa TAPServiceError ||
-                         (e isa HTTP.HTTPError && !(e isa HTTP.StatusError && e.status < 500))
+                         (e isa HTTP.HTTPError && !(e isa HTTP.StatusError && e.status < 500 && e.status != 408))
 
 # A public catalogue copy refusing an anonymous query (401, 403, 429: the ESA
 # archive answered 401 to a cone search on 2026-11-23): that copy failing, not

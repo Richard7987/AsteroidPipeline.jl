@@ -1559,6 +1559,30 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
             @test AsteroidPipeline._complete_answer(ask, (a, b, open) -> error("not asked"), 20.9, 21.0, false) == ask(20.9, 21.0, false)
             @test_throws AsteroidPipeline.TAPServiceError AsteroidPipeline._complete_answer(
                 (a, b, open) -> "g\n" * "15.0\n"^1500, (a, b, open) -> "n\n2000\n", 15.0, 15.001, false)
+            # parts counted before they are asked: no row is downloaded twice but the first cut answer's
+            downloaded = Ref(0)
+            ask2(a, b, open) = (r = ask(a, b, open); downloaded[] += AsteroidPipeline._line_count(r) - 1; r)
+            AsteroidPipeline._complete_answer(ask2, (a, b, open) -> "n\n$(length(within(a, b, open)))\n", 12.0, 21.0, false)
+            @test downloaded[] <= 5000 + 1200
+            # a service giving up on more than 1500 rows (408): split, the whole range asked once
+            timeouts = Ref(0)
+            slow(a, b, open) = length(within(a, b, open)) > 1500 ?
+                (timeouts[] += 1; throw(HTTP.StatusError(HTTP.Response(408)))) :
+                "g\n" * join(string.(within(a, b, open)) .* "\n")
+            whole = AsteroidPipeline._complete_answer(slow, (a, b, open) -> "n\n$(length(within(a, b, open)))\n", 12.0, 21.0, false)
+            @test sort(parse.(Float64, split(strip(whole), '\n')[2:end])) == g
+            @test timeouts[] <= 3
+            @test AsteroidPipeline._is_service_failure(HTTP.StatusError(HTTP.Response(408)))
+            @test !AsteroidPipeline._is_service_failure(HTTP.StatusError(HTTP.Response(400)))
+            # every copy failing: asked again after a wait
+            calls = Ref(0)
+            flaky = (("u1", "one", () -> (calls[] += 1; calls[] <= 2 ? throw(Base.IOError("down", 0)) : "ok")),
+                     ("u2", "two", () -> (calls[] += 1; throw(Base.IOError("down", 0)))))
+            empty!(AsteroidPipeline._SERVICE_DOWN)
+            @test (@test_logs (:warn, r"one") (:warn, r"every copy") (:warn, r"two") match_mode=:any AsteroidPipeline._answer_in_rounds(flaky, (0.01,))) == "ok"
+            empty!(AsteroidPipeline._SERVICE_DOWN)
+            calls[] = 0
+            @test_throws Base.IOError AsteroidPipeline._answer_in_rounds(flaky, ())
         finally
             AsteroidPipeline._TAP_RESPONSES[] = recorded
             empty!(AsteroidPipeline._SERVICE_DOWN)
