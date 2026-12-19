@@ -243,6 +243,34 @@ end
         @test isnan(B(A, nothing, 2.5, 1.0)) && isnan(B(A, BitMatrix([0 0; 0 1]), 1.5, 1.5))
     end
 
+    @testset "tracklet_stamps" begin
+        Random.seed!(13)
+        nx, ny = 120, 100
+        w = WCSTransform(2; crpix=[60.0, 50.0], crval=[150.0, 20.0],
+                         cdelt=[-1 / 3600, 1 / 3600], ctype=["RA---TAN", "DEC--TAN"])
+        mover = [(40.0 + 8k, 60.0 - 5k) for k in 0:3]
+        images = map(1:4) do k
+            img = 100.0 .+ 4.0 .* randn(ny, nx)
+            for j in 1:nx, i in 1:ny
+                img[i, j] += 300.0 * exp(-((j - mover[k][1])^2 + (i - mover[k][2])^2) / (2 * 1.5^2)) +
+                             3000.0 * exp(-((j - 90.0)^2 + (i - 70.0)^2) / (2 * 1.5^2))
+            end
+            img
+        end
+        pts = [(frame=k, x=mover[k][1], y=mover[k][2]) for k in 1:4]
+        push!(pts, (frame=1, x=2.0, y=2.0))
+        s = tracklet_stamps(images, fill(w, 4), pts)
+        @test size(s) == (21, 21, 2, 5) && eltype(s) == Float32
+        for k in 1:4
+            @test argmax(s[:, :, 1, k]) == CartesianIndex(11, 11)    # centred, in the difference
+            @test s[11, 11, 2, k] > 3                                # and in the frame
+        end
+        @test all(iszero, s[1:5, 1:5, :, 5])                          # off the frame
+        # resampled to 3 px per FWHM: the FWHM of 3.5 px spans about 3 stamp pixels
+        prof = s[11, :, 2, 1]
+        @test count(>(asinh(sinh(prof[11]) / 2)), prof) in 3:4
+    end
+
     @testset "stack_search" begin
         rng = Xoshiro(5)
         nx, ny = 260, 240
