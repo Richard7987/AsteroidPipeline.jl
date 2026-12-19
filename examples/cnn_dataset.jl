@@ -82,6 +82,11 @@ Expected, on the test groups:
    DECam train-crowded too), 1a and 1c (1d where there are no crowded
    sets) on its test group: reported for each; expected met on at least 3
    of the 4.
+
+Seen before the evaluation (2026-12-18): the progress log's lines for the
+first 4 sets of test-ps1 (the production and relaxed searches' counts of
+synthetic, catalogued and false tracklets), read by mistake while checking
+progress. No network had scored them; nothing was changed after.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics, TypedTables
 const P = AsteroidPipeline
