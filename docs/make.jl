@@ -82,6 +82,7 @@ makedocs(;
             "Already reported: the ITF" => "validation/itf.md",
             "Near-Earth or not: digest2" => "validation/digest2.md",
             "Real or false: a classifier and the dipole test" => "validation/real-bogus.md",
+            "Real or false: a network on the pixels" => "validation/cnn.md",
             "Uncertainties of positions and magnitudes" => "validation/uncertainties.md",
             "Raw frames, reduced here" => "validation/calibration.md",
             "Sets kept aside" => "validation/holdout.md",
