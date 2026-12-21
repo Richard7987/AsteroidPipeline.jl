@@ -11,6 +11,27 @@ Counting, fixed with cnn_train.jl before any test set was scored:
 - catalogued and unidentified (false) are counted in tracklets; tracklets
   found by stacking are always kept;
 - the crowded test sets are bulge-d, bulge-e and bulge-f.
+
+Results (2026-12-19). Test sets: 12 Pan-STARRS1, 18 ZTF, 29 Las Cumbres
+(2 of 31 left out by cnn_dataset.jl: no PSF star, no zero point), 5 DECam.
+Thresholds -1.44 (filter) and 3.21 (relaxed search).
+1a. synthetic still found: Pan-STARRS1 632/632, ZTF 668/669, Las Cumbres
+    1089/1089: met; DECam 127/135 (94.1%): not met. The 8 lost are all
+    the crowded sets' (bulge-d 4 -> 0, bulge-e 4 -> 0; bulge-f 1 -> 1), as
+    in development, where the crowded training fields gave 9 synthetic
+    against about 4000 false tracklets.
+1b. catalogued 69 -> 69: met.
+1c. crowded unidentified 975 -> 4: met.
+1d. other unidentified 185 -> 179: met.
+2.  over the 60 sets with a relaxed search, 1516 synthetic found against
+    the production search's 1800 frame by frame (-15.8%), 3.62
+    unidentified per set against 2.82: not met. At a threshold that leaves
+    as many false tracklets, the network passes fewer real ones than the
+    search's own tests.
+3.  trained without the instrument: Pan-STARRS1 632/632, unidentified
+    21 -> 21: met; ZTF 644/669 (96.3%): not met; Las Cumbres 1089/1089,
+    118 -> 117: met; DECam 127/135, crowded unidentified 975 -> 7: not
+    met. 2 of 4, 3 expected: not met.
 =#
 include("cnn_common.jl")
 
