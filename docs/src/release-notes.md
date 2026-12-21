@@ -15,6 +15,14 @@ from the version picker at the top right.
   968 unidentified tracklets became 203 and 8 of 300 synthetic asteroids
   found became 45; on two sparse sets none was lost
   ([Crowded fields: a deep reference](validation/deep-reference.md)).
+- [`tracklet_stamps`](@ref): stamps of a tracklet's points in the
+  normalized difference and the frame, resampled to 3 px per FWHM, for a
+  classifier. A small convolutional network trained on them, tested on 64
+  sets of four instruments it had not seen, took the unidentified
+  tracklets of three crowded DECam sets from 975 to 4, but lost the 8
+  synthetic asteroids found on two of them, and did worse than the
+  search's own tests in their place; it is not part of the package
+  ([A network on the pixels](validation/cnn.md)).
 
 **Changed**
 
