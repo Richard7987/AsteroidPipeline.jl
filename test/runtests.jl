@@ -2681,6 +2681,21 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test c.checks[1].verdict === :new && isempty(c.checks[1].objects)
         @test isempty(nearby_known_objects(line[1:0]; observatory="F51", skybot=false).checks)
 
+        # one cone per epoch answers every point at it, as a cone per point would
+        sky = [(name="A", ra=10.0, dec=5.0), (name="B", ra=10.3, dec=5.0)]
+        asked = Ref(0)
+        fake(c, r; observatory) = (asked[] += 1;
+            [(name=o.name, ra=o.ra, dec=o.dec, distance_arcsec=P._angular_distance_arcsec(c.ra, c.dec, o.ra, o.dec))
+             for o in sky if P._angular_distance_arcsec(c.ra, c.dec, o.ra, o.dec) <= r * 3600])
+        pts = [(ra=10.0 + 0.001k, dec=5.0, epoch=e) for k in (0, 300) for e in (1.0, 1.01)]
+        cones = P._epoch_cones(pts, 0.1; observatory="F51", near=fake)
+        @test asked[] == 2
+        @test [o.name for o in cones(pts[1])] == ["A"] && [o.name for o in cones(pts[3])] == ["B"]
+        @test cones(pts[3])[1].distance_arcsec ≈ 0 atol = 0.1
+        asked[] = 0
+        P._epoch_cones(pts, 0.1; observatory="F51", near=fake, max_deg=0.2)
+        @test asked[] == 4
+
         # live: 2019 UA185 on a real 2026-10-04 IASC frame (see the MPCORB testset),
         # measured where its MPC orbit puts it, and 2' further along its track
         orbit = (packed="K19UI5A", name="2019 UA185", H=19.38, G=0.15, epoch=P._unpack_mpc_epoch("K2669"),
