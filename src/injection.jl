@@ -115,10 +115,10 @@ function inject_movers(fits_paths::AbstractVector{<:AbstractString}, out_dir::Ab
 end
 
 # What aperture_flux measures, in a circle of `radius` pixels, of a unit
-# Gaussian of `fwhm` drawn as _add_trail! draws it.
-function _aperture_fraction(fwhm, radius)
-    h = ceil(Int, max(radius, 15.0)) + 2
-    model = _add_trail!(zeros(2h + 1, 2h + 1), (h + 1.0, h + 1.0), (h + 1.0, h + 1.0), 1.0, fwhm, Inf, Xoshiro(0))
+# Gaussian of `fwhm` drawn as _add_trail! draws it, smeared along `len` pixels.
+function _aperture_fraction(fwhm, radius, len=0.0)
+    h = ceil(Int, max(radius, 15.0) + len / 2) + 2
+    model = _add_trail!(zeros(2h + 1, 2h + 1), (h + 1.0 - len / 2, h + 1.0), (h + 1.0 + len / 2, h + 1.0), 1.0, fwhm, Inf, Xoshiro(0))
     return aperture_flux(model, h + 1.0, h + 1.0; aperture_radius=radius)
 end
 
