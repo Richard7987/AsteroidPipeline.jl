@@ -15,6 +15,15 @@ the mean of the frames along its motion. Judged real only if a source of
 the stars' width is seen at every point, moving with the tracklet, in the
 difference and in the frame; otherwise false (noise, a star's residual, an
 artefact), with the reason.
+
+Run with digest2 0.19 (1.0.0, used at 1.8.0, was not at hand); its scores
+only mark the tracklets. The first run stopped on printing the nearby check
+(a script error, nothing judged yet) and was run again.
+
+Results (2026-12-22): the same three tracklets (NEO 100, 99, 70), none in
+the ITF nor identified; none real. XY04_p11: on a detector column beside a
+saturated star's bleed. XY05_p01: two points on stars (S/N 2.5, 0.5), the
+third in a cell gap. XY55_p11: no source at any point (S/N 0.3-3.9).
 =#
 using AsteroidPipeline, FITSIO, Printf, Statistics, TypedTables
 const P = AsteroidPipeline
