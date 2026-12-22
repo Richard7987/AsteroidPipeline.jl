@@ -26,6 +26,11 @@ from the version picker at the top right.
 
 **Changed**
 
+- [`nearby_known_objects`](@ref) (run by [`analyze_set`](@ref) on every
+  unidentified tracklet) asks SkyBoT one cone per epoch wide enough for
+  every tracklet at it, where it asked two per tracklet: on two
+  Pan-STARRS1 sets, 16 and 8 queries became 3, and 65–99 s became 8–20 s,
+  with the same objects but one SkyBoT gave inconsistently either way.
 - A position's uncertainty (`pos_err` of [`analyze_set`](@ref)'s
   `candidates`, and the ADES report's `rmsRA` and `rmsDec`) is scaled by
   how far isolated Gaia stars on the same frames, measured the same way,

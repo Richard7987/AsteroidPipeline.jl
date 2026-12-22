@@ -118,12 +118,12 @@ function nearby_known_objects(candidates; observatory::AbstractString, mpcorb=no
 
     if skybot
         try
+            cones = _epoch_cones([p for pts in values(tracklets) for p in (pts[1], pts[end])], radius / 3600; observatory)
             for (id, pts) in tracklets
                 have = Set(_bare_name(o.name) for o in get(found, id, ObjT[]))
                 first_, last_ = pts[1], pts[end]
-                a = Dict(m.name => m for m in _known_objects_near(first_, radius / 3600; observatory))
-                b = last_.epoch == first_.epoch ? a :
-                    Dict(m.name => m for m in _known_objects_near(last_, radius / 3600; observatory))
+                a = Dict(m.name => m for m in cones(first_))
+                b = last_.epoch == first_.epoch ? a : Dict(m.name => m for m in cones(last_))
                 for name in keys(a)
                     (haskey(b, name) && !(_bare_name(name) in have)) || continue
                     # SkyBoT gives the first and last epochs; in between, linear
@@ -148,4 +148,30 @@ function nearby_known_objects(candidates; observatory::AbstractString, mpcorb=no
         checks[id] = (verdict=verdict, motion=motions[id], objects=objects)
     end
     return (checks=checks, warnings=warnings)
+end
+
+# One SkyBoT (or JPL) cone per epoch, wide enough for every point at that
+# epoch, instead of one per point; past `max_deg` across, one per point.
+# Returns a function giving a point's objects within `radius_deg` of it.
+function _epoch_cones(points, radius_deg; observatory, max_deg=1.5, near=_known_objects_near)
+    answers = Dict{Tuple{Float64,Float64,Float64},Vector}()
+    for e in unique(p.epoch for p in points)
+        at = [p for p in points if p.epoch == e]
+        v = sum([cosd(p.dec) * cosd(p.ra), cosd(p.dec) * sind(p.ra), sind(p.dec)] for p in at)
+        centre = (ra=mod(atand(v[2], v[1]), 360), dec=atand(v[3], hypot(v[1], v[2])), epoch=e)
+        reach = maximum(_angular_distance_arcsec(centre.ra, centre.dec, p.ra, p.dec) for p in at) / 3600
+        if reach + radius_deg <= max_deg
+            found = near(centre, reach + radius_deg; observatory)
+            for p in at
+                answers[(p.ra, p.dec, e)] = [merge(m, (distance_arcsec=_angular_distance_arcsec(p.ra, p.dec, m.ra, m.dec),))
+                                             for m in found
+                                             if _angular_distance_arcsec(p.ra, p.dec, m.ra, m.dec) <= radius_deg * 3600]
+            end
+        else
+            for p in at
+                answers[(p.ra, p.dec, e)] = near(p, radius_deg; observatory)
+            end
+        end
+    end
+    p -> answers[(p.ra, p.dec, p.epoch)]
 end
