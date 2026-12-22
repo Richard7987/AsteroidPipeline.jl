@@ -135,7 +135,7 @@ function moving_light_curve(fits_paths::AbstractVector{<:AbstractString}, positi
             first(_header_or_solved_wcs(image, header, hdr, epoch, solve_cache; reference_stars))
         catch e
             e isa ErrorException || rethrow(e)
-            @warn "frame left out of the light curve: $(sprint(showerror, e))" path
+            @warn "frame left out of the light curve: $(_brief(e))" path
             return (frame=k, epoch=epoch, ra=NaN, dec=NaN, x=NaN, y=NaN, recentred=false, flux=NaN,
                     flux_err=NaN, own=(zeropoint=NaN, n_stars=0, scatter=NaN), v=Float64[], scale=NaN)
         end

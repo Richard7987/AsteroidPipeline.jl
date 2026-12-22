@@ -52,7 +52,7 @@ function download_obscodes(path::AbstractString=joinpath(dirname(default_mpcorb_
     catch e
         rm(part; force=true)
         isfile(path) || rethrow()
-        @warn "could not refresh the MPC's observatory list; using the existing copy" path exception=e
+        @warn "could not refresh the MPC's observatory list; using the existing copy" path reason = _brief(e)
     end
     return path
 end

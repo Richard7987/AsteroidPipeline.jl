@@ -34,7 +34,7 @@ function download_itf(path::AbstractString=default_itf_path(); max_age_hours::Re
     catch e
         rm(part; force=true)
         isfile(path) || rethrow()
-        @warn "could not refresh the ITF; using the existing copy" path exception=e
+        @warn "could not refresh the ITF; using the existing copy" path reason = _brief(e)
     end
     return path
 end

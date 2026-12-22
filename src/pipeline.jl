@@ -314,7 +314,7 @@ function _detect_all_frames(fits_paths::AbstractVector{<:AbstractString};
             fwhm = try
                 _measure_fwhm(stacked_images[1], something(stacked_masks[1], falses(size(stacked_images[1]))))
             catch e
-                @warn "trail test skipped: no PSF measured" exception = e
+                @warn "trail test skipped: no PSF measured" reason = _brief(e)
                 NaN
             end
             isfinite(fwhm) && (trail = (differences=differences, masks=diff_masks, wcss=copy(wcs_per_frame), exptimes, fwhm))

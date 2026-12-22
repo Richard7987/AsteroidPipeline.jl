@@ -144,7 +144,7 @@ function _answer_in_rounds(services, waits)
             return _first_answer(services)
         catch e
             (_is_service_failure(e) || _is_access_refused(e)) || rethrow()
-            @warn "every copy of Gaia DR3 failed; asking again in $(round(Int, w)) s" exception = e
+            @warn "every copy of Gaia DR3 failed; asking again in $(round(Int, w)) s" reason = _brief(e)
             sleep(w)
         end
     end
