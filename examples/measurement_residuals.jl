@@ -51,6 +51,17 @@ few to learn from); the mean errors by instrument. A correction learned on
 synthetic asteroids also learns how they were drawn (a Gaussian placed
 through each frame's own fit), which a real asteroid does not share: a
 gain on synthetic points alone would still need the catalogued ones'.
+
+Changed during the run (2026-12-21, before any result was looked at): the
+frames are put in time order before injecting, as analyze_set ordered them
+for cnn_dataset.jl; in file-name order the four crowded sets drew other
+synthetic asteroids and were stopped by the check that they are the same.
+
+Results (2026-12-22): 30 sets, 5,522 injected points, 181 catalogued.
+Share taken out over all points (squared error; robust deviation): along
+-1%; -5%, across -12%; -3%, magnitude 31%; 3%. No instrument reached 10% of
+both on any error. Not met: no correction is built
+(docs/src/validation/corrections.md).
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics, TypedTables
 const P = AsteroidPipeline
@@ -130,6 +141,9 @@ function gather_set(rec, paths)
     work = mktempdir()
     L = rec.limit
     k = findfirst(==(rec.name), first.(group_sets(rec.group)))
+    # in time order, as analyze_set gave them to cnn_dataset.jl's injection
+    plain = [plain_frame(p; outdir=mkpath(joinpath(work, "order"))) for p in paths]
+    paths = paths[sortperm([FITS(f -> frame_epoch(read_header(f[1])), p) for p in plain])]
     injected, truth = inject_movers(paths, mkpath(joinpath(work, "injected")); n=100, mag_range=(L - 2, L + 0.5),
                                     speed_range=(5.0, 100.0), rng=Xoshiro(9000 + k))
     truth.ra == rec.truth.ra || error("injected asteroids differ from cnn_dataset.jl's")
