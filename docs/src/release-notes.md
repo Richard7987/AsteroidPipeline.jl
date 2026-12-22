@@ -31,6 +31,9 @@ from the version picker at the top right.
 
 **Changed**
 
+- A warning that a service failed carries the first line of its error, at
+  most 160 characters, not the whole answer (SkyBoT's and the archives'
+  can be a page).
 - [`nearby_known_objects`](@ref) (run by [`analyze_set`](@ref) on every
   unidentified tracklet) asks SkyBoT one cone per epoch wide enough for
   every tracklet at it, where it asked two per tracklet: on two
