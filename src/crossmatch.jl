@@ -146,7 +146,7 @@ function _first_answer(services)
         catch e
             ((_is_service_failure(e) || _is_access_refused(e)) && k < length(order)) || rethrow()
             lock(() -> _SERVICE_DOWN[url] = time(), _SERVICE_DOWN_LOCK)
-            @warn "$name unavailable; trying $(order[k+1][2])" exception = e
+            @warn "$name unavailable; trying $(order[k+1][2])" reason = _brief(e)
         end
     end
 end
@@ -192,6 +192,18 @@ retry (or another copy of the catalog) can get past, as opposed to another
 """
 _is_service_failure(e) = e isa Base.IOError || e isa TAPServiceError ||
                          (e isa HTTP.HTTPError && !(e isa HTTP.StatusError && e.status < 500 && e.status != 408))
+
+# An error in one line for a warning: a service's answer can be a whole page
+function _brief(e; limit::Integer=160)
+    shown = try
+        sprint(showerror, e)
+    catch                      # an error built without its request can't be shown
+        e isa HTTP.StatusError ? "HTTP status $(e.status)" : string(typeof(e))
+    end
+    lines = filter(!isempty, strip.(split(shown, '\n')))
+    text = isempty(lines) ? string(typeof(e)) : String(first(lines))
+    length(text) <= limit ? text : first(text, limit - 1) * "…"
+end
 
 # A public catalogue copy refusing an anonymous query (401, 403, 429: the ESA
 # archive answered 401 to a cone search on 2026-11-23): that copy failing, not
@@ -400,7 +412,7 @@ function _known_objects_near(c, radius_deg::Real; observatory::Union{Nothing,Abs
             _is_unavailable(e) || rethrow()
             # concurrent searches can fail together; one log line is enough
             if !(e isa OfflineAnswerMissing)
-                time() >= _SKYBOT_DOWN_UNTIL[] && @warn "SkyBoT unavailable; known objects from JPL" exception = e
+                time() >= _SKYBOT_DOWN_UNTIL[] && @warn "SkyBoT unavailable; known objects from JPL" reason = _brief(e)
                 _SKYBOT_DOWN_UNTIL[] = time() + _SKYBOT_RETRY_AFTER
             end
         end

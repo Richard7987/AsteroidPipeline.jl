@@ -151,7 +151,7 @@ function neocp_check(candidates; observatory::AbstractString, radius_arcmin::Rea
         end
     catch e
         (_is_unavailable(e) || e isa ArgumentError) || rethrow()
-        push!(warnings, "NEO Confirmation Page unavailable: $(sprint(showerror, e))")
+        push!(warnings, "NEO Confirmation Page unavailable: $(_brief(e))")
     end
     return (checks=checks, warnings=warnings)
 end

@@ -112,7 +112,7 @@ function nearby_known_objects(candidates; observatory::AbstractString, mpcorb=no
             end
         catch e
             _is_unavailable(e) || rethrow()
-            push!(warnings, "MPC orbits unavailable for the nearby-object check: $(sprint(showerror, e))")
+            push!(warnings, "MPC orbits unavailable for the nearby-object check: $(_brief(e))")
         end
     end
 
@@ -136,7 +136,7 @@ function nearby_known_objects(candidates; observatory::AbstractString, mpcorb=no
             end
         catch e
             _is_unavailable(e) || rethrow()
-            push!(warnings, "SkyBoT unavailable for the nearby-object check: $(sprint(showerror, e))")
+            push!(warnings, "SkyBoT unavailable for the nearby-object check: $(_brief(e))")
         end
     end
 

@@ -195,7 +195,7 @@ function download_mpcorb(path::AbstractString=default_mpcorb_path(); max_age_hou
     catch e
         rm(part; force=true)
         isfile(path) || rethrow()
-        @warn "could not refresh MPCORB.DAT; using the existing copy" path exception=e
+        @warn "could not refresh MPCORB.DAT; using the existing copy" path reason = _brief(e)
     end
     return path
 end
@@ -544,7 +544,7 @@ function known_objects_in_field(wcs_per_frame::AbstractVector, epochs::AbstractV
             end
         catch e
             _is_unavailable(e) || rethrow()
-            push!(warnings, "MPCORB positions unavailable (JPL Horizons): $(sprint(showerror, e))")
+            push!(warnings, "MPCORB positions unavailable (JPL Horizons): $(_brief(e))")
         end
     end
 
@@ -562,7 +562,7 @@ function known_objects_in_field(wcs_per_frame::AbstractVector, epochs::AbstractV
             end
         catch e
             _is_unavailable(e) || rethrow()
-            push!(warnings, "SkyBoT unavailable: $(sprint(showerror, e))")
+            push!(warnings, "SkyBoT unavailable: $(_brief(e))")
         end
     end
     sort!(objects; by=o -> o.mag)
@@ -943,7 +943,7 @@ function _identify_tracklets(candidates, mpcorb, observatory, min_frames, warnin
             crossmatch_catalog(rows, catalog; kw...)
         catch e
             _is_unavailable(e) || rethrow()
-            push!(warnings, "$catalog unavailable: $(sprint(showerror, e))")
+            push!(warnings, "$catalog unavailable: $(_brief(e))")
             continue
         end
         hits = Dict{Tuple{Int,String},Int}()

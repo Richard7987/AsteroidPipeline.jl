@@ -1459,6 +1459,11 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
         @test_throws HTTP.TimeoutError AsteroidPipeline._with_deadline(() -> sleep(30), 0.5)
         @test AsteroidPipeline._is_service_failure(HTTP.TimeoutError("request", 1))
         @test AsteroidPipeline._with_deadline(() -> 7, 5) == 7
+        # a warning carries an error's first line, cut short
+        @test AsteroidPipeline._brief(ErrorException("\n  down\n<html>" * "x"^500)) == "down"
+        long = AsteroidPipeline._brief(ErrorException("y"^500))
+        @test length(long) == 160 && endswith(long, "…")
+        @test AsteroidPipeline._brief(HTTP.StatusError(HTTP.Response(503))) == "HTTP status 503"
         @test_throws SkyBoTServiceError AsteroidPipeline._with_deadline(() -> throw(SkyBoTServiceError("down")), 5)
         @test_throws ArgumentError crossmatch_catalog([c], :vsx; radius=5.0, observatory="F51")
         @test_throws ArgumentError crossmatch_catalog([c], :skybot; radius=5.0, observatory="Palomar")
