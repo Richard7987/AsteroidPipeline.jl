@@ -23,6 +23,11 @@ from the version picker at the top right.
   synthetic asteroids found on two of them, and did worse than the
   search's own tests in their place; it is not part of the package
   ([A network on the pixels](validation/cnn.md)).
+- The Python API wraps more of the library, with Python results
+  (DataFrames, dicts, dataclasses): `ades_psv` (from a set's result, its
+  unknown tracklets), `check_mpc_report`, `link_nights`, `fit_orbit`,
+  `orbit_ephemeris` and `find_orb_fit`
+  ([Use it from Python](guides/python.md)).
 
 **Changed**
 
