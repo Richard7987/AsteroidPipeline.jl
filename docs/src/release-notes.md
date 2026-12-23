@@ -5,6 +5,8 @@ from the version picker at the top right.
 
 ## Unreleased
 
+## 1.9.0 — 2026-12-23
+
 **Added**
 
 - [`analyze_set`](@ref)'s `reference_frames`: frames of the same field and

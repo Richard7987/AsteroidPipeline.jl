@@ -1,3 +1,3 @@
 """Terminal interface for AsteroidPipeline: image sets in, MPC reports out."""
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
