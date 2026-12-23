@@ -83,6 +83,7 @@ points teach does not carry to another set. On magnitudes, the gain is the
 faint tail, where the reported uncertainty is already large; the core of
 the distribution is left as it was. A small offset remains on three
 instruments (0.03–0.07 mag too faint), not removed by the trees either,
-since it differs from set to set. The synthetic asteroids are drawn with
+since it differs from set to set; most of it grew with the rate and is now
+counted back ([Magnitudes of trailed asteroids](trail-photometry.md)). The synthetic asteroids are drawn with
 each frame's own PSF fit, which a real asteroid does not share; with no
 gain on them, the catalogued points were not needed to settle it.

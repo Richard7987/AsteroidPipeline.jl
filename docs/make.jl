@@ -84,6 +84,7 @@ makedocs(;
             "Real or false: a classifier and the dipole test" => "validation/real-bogus.md",
             "Real or false: a network on the pixels" => "validation/cnn.md",
             "Learned corrections of positions and magnitudes" => "validation/corrections.md",
+            "Magnitudes of trailed asteroids" => "validation/trail-photometry.md",
             "Uncertainties of positions and magnitudes" => "validation/uncertainties.md",
             "Raw frames, reduced here" => "validation/calibration.md",
             "Sets kept aside" => "validation/holdout.md",
