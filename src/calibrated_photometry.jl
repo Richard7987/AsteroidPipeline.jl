@@ -148,10 +148,11 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
     limits = Float64[]
     frames = Vector{Any}(nothing, length(fits_paths))
     for (k, path) in enumerate(fits_paths)
-        image, header, epoch, gain = FITS(path, "r") do f
+        image, header, epoch, gain, exptime = FITS(path, "r") do f
             hdr = read_header(f[1])
             permutedims(Float64.(read(f[1]))), read_header(f[1], String), frame_epoch(hdr; timestamp_key),
-            haskey(hdr, "GAIN") ? Float64(hdr["GAIN"]) : 1.0
+            haskey(hdr, "GAIN") ? Float64(hdr["GAIN"]) : 1.0,
+            haskey(hdr, "EXPTIME") && hdr["EXPTIME"] isa Real ? Float64(hdr["EXPTIME"]) : 0.0
         end
         mask = fill_value_mask(image)
         frame_wcs = wcs === nothing ? load_wcs(header) : wcs[k]
@@ -168,7 +169,7 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
         push!(limits, _limiting_magnitude(image, mask, zp.zeropoint, fwhm))
         noise = _empty_aperture_noise(image, mask, aperture_radius)
         isfinite(noise) || (noise = sqrt(pi * aperture_radius^2) * sky)
-        frames[k] = (image=image, mask=mask, wcs=frame_wcs, epoch=epoch, gain=gain, zeropoint=zp.zeropoint,
+        frames[k] = (image=image, mask=mask, wcs=frame_wcs, epoch=epoch, gain=gain, exptime=exptime, zeropoint=zp.zeropoint,
                      zp_err=zp.scatter / sqrt(zp.n_stars), fwhm=fwhm, sky=sky, noise=noise,
                      scale=_pixel_scale_arcsec(frame_wcs, size(image)),
                      fit_err=wcs_err === nothing ? 0.0 : wcs_err[k])
@@ -190,6 +191,7 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
         still, still_var = _still_flux(frames, rows, tracks[r.id], r, f, aperture_radius)
         net = flux - still
         net > 0 || continue
+        net /= _trail_fraction(frames, rows, tracks[r.id], r, f, aperture_radius)
         mags[i] = f.zeropoint - 2.5 * log10(net)
         snr = net / sqrt(f.noise^2 + max(flux, 0.0) / f.gain + still_var)
         mag_errs[i] = hypot(2.5 / log(10) / snr, f.zp_err)
@@ -202,6 +204,24 @@ function _measure_candidates(fits_paths, candidates; timestamp_key::Union{Nothin
     finite = filter(isfinite, limits)
     return (mags=mags, mag_errs=mag_errs, pos_errs=pos_errs, fwhms=fwhms, limit=isempty(finite) ? NaN : median(finite))
 end
+
+# The share of a point source's light in the aperture that row `r` keeps,
+# trailed over frame `f`'s exposure at its tracklet's rate (a straight line
+# through the tracklet's points): 1 with one point or no exposure time.
+function _trail_fraction(frames, rows, track, r, f, aperture_radius)
+    (_TRAIL_CORRECTED[] && f.exptime > 0 && length(track) >= 2 && isfinite(f.fwhm)) || return 1.0
+    t = [rows[j].epoch for j in track]
+    var(t) > 0 || return 1.0
+    slope(v) = cov(t, v) / var(t)
+    half = f.exptime / 2 / 86400
+    p, q = (world_to_pix(f.wcs, Float64[r.ra + s * half * slope([mod(rows[j].ra - r.ra + 180, 360) - 180 for j in track]),
+                                         r.dec + s * half * slope([rows[j].dec for j in track])]) for s in (-1, 1))
+    len = hypot(q[1] - p[1], q[2] - p[2])
+    len < 0.1 && return 1.0
+    return _aperture_fraction(f.fwhm, aperture_radius, len) / _aperture_fraction(f.fwhm, aperture_radius)
+end
+
+const _TRAIL_CORRECTED = Ref(true)
 
 # The flux that stays at row `r`'s place, in frame `f`'s units, and its variance:
 # the median of the aperture there in the other frames, each scaled by its zero

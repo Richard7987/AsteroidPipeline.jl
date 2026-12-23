@@ -34,6 +34,12 @@ from the version picker at the top right.
 - A warning that a service failed carries the first line of its error, at
   most 160 characters, not the whole answer (SkyBoT's and the archives'
   can be a page).
+- Magnitudes of moving objects count back the light their trail carries
+  out of the 5 px aperture, from the tracklet's motion, the exposure time
+  and the frame's FWHM. On 63 sets of four instruments, the error's growth
+  with the rate went from +0.049 to +0.013 mag on Pan-STARRS1 and from
+  +0.136 to +0.031 on DECam, short of the 0.02 declared; ZTF is unchanged
+  ([Magnitudes of trailed asteroids](validation/trail-photometry.md)).
 - [`nearby_known_objects`](@ref) (run by [`analyze_set`](@ref) on every
   unidentified tracklet) asks SkyBoT one cone per epoch wide enough for
   every tracklet at it, where it asked two per tracklet: on two

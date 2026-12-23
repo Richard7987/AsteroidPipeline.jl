@@ -15,7 +15,15 @@ These numbers are with the FWHM of a 7×7 px box, which held it to about
 new threshold, the same digest2 1.0.0: 31 of the 32 catalogued asteroids
 found scored below 65, and 2026 SE8 again 98. Of 10 unidentified
 tracklets, 3 scored 65 or more: XY04_p11 100, XY05_p01 99 and XY55_p11 68;
-7 scored 0–59. Those three have not been looked at in the frames.
+7 scored 0–59. Looked at in the frames on 2026-12-22
+(`examples/candidate_review.jl`, with the search as it is now and the MPC's
+orbits and Isolated Tracklet File of that day, in which none of the three
+is), none is real: all three were found only by stacking, with points at
+S/N 0.3–4.3 but one. On `XY04_p11` the points lie on a detector column
+beside a saturated star's bleed, the one at S/N 25 on the column itself; on
+`XY05_p01` two points sit on stars, their differences at S/N 2.5 and 0.5,
+and the third is mostly in a gap between cells; on `XY55_p11` there is no
+source at any of the four points.
 
 ## 1. Method
 

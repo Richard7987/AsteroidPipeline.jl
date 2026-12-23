@@ -1857,6 +1857,20 @@ push!(lost.fields, AsteroidPipeline._solved_field(150.0, 10.0, other, scale, 0.0
             i = findfirst(c -> c.frame == 1, collect(rows))
             @test m.mags[i] ≈ r.mag atol=0.2
             @test abs(m.mags[i] - r.mag) < 3 * m.mag_errs[i]
+            # a fast object trails out of the aperture: its light is counted back
+            @test AsteroidPipeline._aperture_fraction(3.5, 5.0, 10.0) < AsteroidPipeline._aperture_fraction(3.5, 5.0, 4.0) <
+                  AsteroidPipeline._aperture_fraction(3.5, 5.0)
+            # a 45 s exposure at 400″/h: a 19 px trail through the frame's WCS
+            frame = (exptime=45.0, fwhm=3.5, wcs=truth_wcs)
+            track = [(id=1, frame=1, ra=3.05 + 400 / 3600 * h / cosd(-10.74), dec=-10.74, epoch=2460000.5 + h / 24) for h in (0.0, 0.1, 0.2)]
+            share = AsteroidPipeline._trail_fraction(nothing, track, 1:3, track[2], frame, 5.0)
+            len = 400 * 45 / 3600 / 0.257
+            model = AsteroidPipeline._add_trail!(zeros(80, 80), (40.0 - len / 2, 40.0), (40.0 + len / 2, 40.0), 1e4, 3.5, Inf, Xoshiro(0))
+            point = AsteroidPipeline._aperture_fraction(3.5, 5.0)
+            @test share < 0.5
+            @test aperture_flux(model, 40.0, 40.0) / share / point ≈ 1e4 rtol=0.03
+            @test AsteroidPipeline._trail_fraction(nothing, track[1:1], 1:1, track[1], frame, 5.0) == 1.0
+            @test AsteroidPipeline._trail_fraction(nothing, track, 1:3, track[2], merge(frame, (exptime=0.0,)), 5.0) == 1.0
             # empty apertures on white noise: the sum of independent pixels, and the annulus' share
             noise = AsteroidPipeline._empty_aperture_noise(5.0 .* randn(400, 400), nothing, 5.0)
             @test 1.0 < noise / (5.0 * sqrt(pi * 25)) < 1.3
