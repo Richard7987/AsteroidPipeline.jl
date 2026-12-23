@@ -47,6 +47,25 @@ the aperture than a Gaussian's, so a real asteroid's correction may be a
 little short. Catalogued asteroids are reported (the change of their
 magnitudes by rate), not judged: their predicted magnitudes are not good
 to 0.05.
+
+Results, 2026-12-23 (one lane stopped for a reboot and resumed from the
+saved sets; two test-lco sets had no synthetic asteroid
+recovered). Points with signal-to-noise 10 or more; trend
+= fastest quarter's median error minus slowest's; without -> with:
+
+    instrument    points  trend            median           robust dev.
+    Pan-STARRS1    1140   +0.049 -> +0.013  +0.025 -> +0.007  0.107 -> 0.107
+    Las Cumbres    1452   -0.032 -> -0.028  +0.037 -> +0.017  0.125 -> 0.111
+    DECam           155   +0.136 -> +0.031  +0.066 -> +0.007  0.145 -> 0.133
+    ZTF             827   -0.037 -> -0.037  -0.016 -> -0.016  0.130 -> 0.130
+
+Not met: DECam's trend is left at 0.031, over the 0.02 asked (its slowest
+quarter -0.014, fastest +0.017; about 39 points a quarter). The other
+expectations are met. On Las Cumbres the test sets show no growth with the
+rate (the training sets did); the correction still takes 0.02 mag off the
+median. Catalogued asteroids change by 0.011 mag or less.
+Decided with the user afterwards: the correction is kept, with DECam's
+expectation reported as not met.
 =#
 using AsteroidPipeline, FITSIO, Printf, Random, Serialization, Statistics, TypedTables
 const P = AsteroidPipeline
